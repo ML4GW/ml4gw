@@ -408,6 +408,7 @@ class ResNet2D(nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         return self._forward_impl(x)
 
+
 # TODO: implement as arg of ResNet instead?
 class BottleneckResNet2D(ResNet2D):
     """A version of ResNet that uses bottleneck blocks"""
