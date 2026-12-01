@@ -386,8 +386,10 @@ class ResNet2D(nn.Module):
 
         return nn.Sequential(*layers)
 
-    def _forward_impl(self, x: Tensor) -> Tensor:
-        # See note [TorchScript super()]
+    def embed(self, x: Tensor) -> Tensor:
+        """
+        Embeddings extraction
+        """
         x = self.conv1(x)
         x = self.bn1(x)
         x = self.relu(x)
@@ -397,10 +399,11 @@ class ResNet2D(nn.Module):
             x = layer(x)
 
         x = self.avgpool(x)
-        x = torch.flatten(x, 1)
-        x = self.fc(x)
+        return torch.flatten(x, 1)
 
-        return x
+    def _forward_impl(self, x: Tensor) -> Tensor:
+        # See note [TorchScript super()]
+        return self.fc(self.embed(x))
 
     def forward(self, x: Tensor) -> Tensor:
         return self._forward_impl(x)
