@@ -132,7 +132,7 @@ class StreamWhitener(torch.nn.Module):
             background = background[psd_source]
 
         # Calculate ASDs from background segment
-        asd = self.spectral_density(background.double()) ** 0.5
+        asd = self.spectral_density(background.double())
 
         # Apply whitening using estimated ASD. The float64 ASD promotes the
         # whitened data to float64, so cast it back to the input's dtype.
