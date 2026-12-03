@@ -33,7 +33,8 @@ ASDTensor = (
     | Float[Tensor, "#batch #channel frequency"]
 )
 
-# A power spectral density is real, but a cross spectral density is complex
+# An amplitude spectral density is real, but a cross spectral density
+# is complex
 SpectrumTensor = (
     Inexact[Tensor, " frequency"]
     | Inexact[Tensor, "channel frequency"]

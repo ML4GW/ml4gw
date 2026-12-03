@@ -132,8 +132,10 @@ def fast_spectral_density(
         scale:
             Scale factor to multiply the FFT'd data by, related to
             desired units for output tensor (e.g. letting this equal
-            ``1 / (sample_rate * (window**2).sum())`` will give output
-            units of density, :math``\\text{Hz}^-1``.
+            ``1 / (sample_rate * (window**2).sum())`` will give an
+            amplitude spectral density in units of
+            :math:`\\text{Hz}^{-1/2}`, and a cross spectral density in
+            units of :math:`\\text{Hz}^{-1}`.
         average:
             How to aggregate the contributions of each FFT window to
             the spectral density. Allowed options are ``'mean'`` and
@@ -161,8 +163,10 @@ def fast_spectral_density(
             of ``y`` will have its CSD calculated with the corresponding
             channel in ``x`` across _all_ of ``x``'s batch elements.
     Returns:
-        Tensor of amplitude spectral densities of ``x`` or its cross spectral
-        density with the timeseries in ``y``.
+        Tensor of amplitude spectral densities of ``x``, or, if ``y`` is
+        given, the complex cross spectral density of ``x`` with ``y``.
+        Unlike the amplitude spectral density, the cross spectral
+        density is not square-rooted.
     """
 
     _validate_shapes(x, nperseg, y)
@@ -273,8 +277,7 @@ def spectral_density(
     Args:
         x:
             The timeseries tensor whose amplitude spectral density
-            to compute, or for cross spectral density the
-            timeseries whose fft will be conjugated. Can have
+            to compute. Can have
             shape ``(batch_size, num_channels, length * sample_rate)``,
             ``(num_channels, length * sample_rate)``, or
             ``(length * sample_rate)``.
@@ -289,7 +292,7 @@ def spectral_density(
             Scale factor to multiply the FFT'd data by, related to
             desired units for output tensor (e.g. letting this equal
             ``1 / (sample_rate * (window**2).sum())`` will give output
-            units of density, :math:`\\text{Hz}^-1`.
+            units of :math:`\\text{Hz}^{-1/2}`.
         average:
             How to aggregate the contributions of each FFT window to
             the spectral density. Allowed options are ``'mean'`` and
