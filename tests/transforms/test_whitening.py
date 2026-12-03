@@ -18,7 +18,7 @@ from ml4gw.transforms import (
 
 class WhitenModuleTest:
     sample_rate = 8192
-    psd_length = 128
+    asd_length = 128
     whiten_length = 64
     num_channels = 5
 
@@ -27,7 +27,7 @@ class WhitenModuleTest:
 
     @pytest.fixture
     def background(self):
-        background_size = int(self.psd_length * self.sample_rate)
+        background_size = int(self.asd_length * self.sample_rate)
         x = [torch.randn(background_size) for _ in range(self.num_channels)]
         return [self.mean + self.std * i for i in x]
 

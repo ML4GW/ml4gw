@@ -8,13 +8,13 @@ def test_sizes(make_whitener):
     assert stream_whitener.stride_size == 16
     # 3 strides of 16 + 2048 kernel size + 4096 filter size
     assert stream_whitener.size == 6192
-    # size + 8 * 2048 psd size
+    # size + 8 * 2048 asd size
     assert stream_whitener.input_size == 22_576
 
 
 def test_sample_rate_mismatch_raises(make_whitener):
     with pytest.raises(ValueError, match="doesn't match whitening"):
-        make_whitener(psd_sample_rate=4096)
+        make_whitener(asd_sample_rate=4096)
 
 
 def test_asd_ignores_data_segment(make_whitener):
@@ -32,15 +32,15 @@ def test_asd_ignores_data_segment(make_whitener):
     torch.testing.assert_close(asd, asd_modified)
 
 
-def test_psd_source_swaps_asds(make_whitener):
+def test_asd_source_swaps_asds(make_whitener):
     stream_whitener = make_whitener()
     sample = torch.randn(2, 2, stream_whitener.input_size)
-    psd_source = torch.as_tensor([1, 0])
+    asd_source = torch.as_tensor([1, 0])
 
     _, asd = stream_whitener.whiten(sample)
-    _, asd_swapped = stream_whitener.whiten(sample, psd_source)
+    _, asd_swapped = stream_whitener.whiten(sample, asd_source)
 
-    # psd_source should swap the ASDs relative to leaving it None
+    # asd_source should swap the ASDs relative to leaving it None
     torch.testing.assert_close(asd[0], asd_swapped[1])
     torch.testing.assert_close(asd[1], asd_swapped[0])
 
