@@ -84,8 +84,8 @@ def test_compute_ifo_snr(benchmark, batch_size, device, maybe_sync):
     responses = torch.randn(
         batch_size, NUM_CHANNELS, NUM_SAMPLES, device=device
     )
-    psd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
-    benchmark(maybe_sync(compute_ifo_snr), responses, psd, SAMPLE_RATE)
+    asd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
+    benchmark(maybe_sync(compute_ifo_snr), responses, asd, SAMPLE_RATE)
 
 
 def test_compute_network_snr(benchmark, batch_size, device, maybe_sync):
@@ -93,8 +93,8 @@ def test_compute_network_snr(benchmark, batch_size, device, maybe_sync):
     responses = torch.randn(
         batch_size, NUM_CHANNELS, NUM_SAMPLES, device=device
     )
-    psd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
-    benchmark(maybe_sync(compute_network_snr), responses, psd, SAMPLE_RATE)
+    asd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
+    benchmark(maybe_sync(compute_network_snr), responses, asd, SAMPLE_RATE)
 
 
 def test_reweight_snrs(benchmark, batch_size, device, maybe_sync):
@@ -102,8 +102,8 @@ def test_reweight_snrs(benchmark, batch_size, device, maybe_sync):
     responses = torch.randn(
         batch_size, NUM_CHANNELS, NUM_SAMPLES, device=device
     )
-    psd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
+    asd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
     target_snrs = torch.rand(batch_size, device=device) * 20 + 5
     benchmark(
-        maybe_sync(reweight_snrs), responses, target_snrs, psd, SAMPLE_RATE
+        maybe_sync(reweight_snrs), responses, target_snrs, asd, SAMPLE_RATE
     )

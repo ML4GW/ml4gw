@@ -50,7 +50,7 @@ def make_stream_whitener(batch_size):
     fduration = 2
     return StreamWhitener(
         kernel_length=KERNEL_LEN,
-        psd_length=64,
+        asd_length=64,
         inference_sampling_rate=4,
         batch_size=batch_size,
         spectral_density=SpectralDensity(

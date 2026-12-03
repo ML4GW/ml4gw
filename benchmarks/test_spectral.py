@@ -73,8 +73,8 @@ def test_whiten(benchmark, batch_size, device, maybe_sync):
     n = NUM_SAMPLES * 4
     x = torch.randn(batch_size, NUM_CHANNELS, n, device=device)
     num_freqs = n // 2 + 1
-    psd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
+    asd = torch.rand(NUM_CHANNELS, num_freqs, device=device) + 1e-20
     fduration = torch.hann_window(
         int(FDURATION * SAMPLE_RATE), dtype=torch.float64, device=device
     )
-    benchmark(maybe_sync(spectral.whiten), x, psd, fduration, SAMPLE_RATE)
+    benchmark(maybe_sync(spectral.whiten), x, asd, fduration, SAMPLE_RATE)
