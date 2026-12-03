@@ -8,19 +8,19 @@ from ...utils.slicing import unfold_windows
 
 class StreamWhitener(torch.nn.Module):
     """
-    Calculate the PSDs and whiten an entire batch of kernels at once.
+    Calculate the ASDs and whiten an entire batch of kernels at once.
 
-    Combines PSD estimation and whitening in a single pass, and extracts
+    Combines ASD estimation and whitening in a single pass, and extracts
     kernels via unfolding. Each stream is split into two unequal-length
-    segments, with the first being used to calculate the PSD, and the
+    segments, with the first being used to calculate the ASD, and the
     second being whitened.
 
     Args:
         kernel_length:
             Length, in seconds, of each kernel passed to the model.
-        psd_length:
+        asd_length:
             Length, in seconds, of the data at the start of each
-            stream used to estimate the PSD.
+            stream used to estimate the ASD.
         inference_sampling_rate:
             Rate, in Hz, at which kernels are sampled from the
             streams, and so at which the model produces outputs.
@@ -28,7 +28,7 @@ class StreamWhitener(torch.nn.Module):
         batch_size:
             Number of kernels to extract from each stream.
         spectral_density:
-            PSD estimator applied to the first segment of each
+            ASD estimator applied to the first segment of each
             stream. Its sample rate must match ``transform``'s.
         transform:
             Whitening module called as ``transform(X, asd)``, such as
@@ -44,7 +44,7 @@ class StreamWhitener(torch.nn.Module):
             >>> from ml4gw.nn.streaming import StreamWhitener
             >>> from ml4gw.transforms import SpectralDensity, Whiten
             >>> whitener = StreamWhitener(
-            ...     kernel_length=8, psd_length=64,
+            ...     kernel_length=8, asd_length=64,
             ...     inference_sampling_rate=16, batch_size=128,
             ...     spectral_density=SpectralDensity(
             ...         2048, fftlength=2, average="median", fast=True
@@ -60,7 +60,7 @@ class StreamWhitener(torch.nn.Module):
     def __init__(
         self,
         kernel_length: float,
-        psd_length: float,
+        asd_length: float,
         inference_sampling_rate: float,
         batch_size: int,
         spectral_density: SpectralDensity,
@@ -91,31 +91,31 @@ class StreamWhitener(torch.nn.Module):
         strides = (batch_size - 1) * self.stride_size
         fsize = int(fduration * sample_rate)
         self.size = strides + self.kernel_size + fsize
-        self.psd_size = int(psd_length * sample_rate)
-        self.input_size = self.psd_size + self.size
+        self.asd_size = int(asd_length * sample_rate)
+        self.input_size = self.asd_size + self.size
 
     def whiten(
         self,
         x: Float[Tensor, "stream channel time"],
-        psd_source: Int[Tensor, " stream"] | None = None,
+        asd_source: Int[Tensor, " stream"] | None = None,
     ) -> tuple[
         Float[Tensor, "stream channel time2"],
         Float[Tensor, "stream channel frequency"],
     ]:
         """
-        Split data into PSD estimation and whitening segments, then
-        whiten the second with the PSD of the first.
+        Split data into ASD estimation and whitening segments, then
+        whiten the second with the ASD of the first.
 
         Args:
             x:
                 Streams to whiten, with shape
                 ``(streams, channels, input_size)``. The first
-                ``psd_size`` samples of each stream are used to calculate
-                the PSD, and the last ``size`` samples are whitened.
-            psd_source:
+                ``asd_size`` samples of each stream are used to calculate
+                the ASD, and the last ``size`` samples are whitened.
+            asd_source:
                 ``streams`` indices. The ``i``th stream is whitened by the
-                PSD of stream ``psd_source[i]``. If left as ``None``, each
-                stream is whitened by its own PSD.
+                ASD of stream ``asd_source[i]``. If left as ``None``, each
+                stream is whitened by its own ASD.
 
         Returns:
             The whitened streams in the dtype of ``x``, with shape
@@ -124,12 +124,12 @@ class StreamWhitener(torch.nn.Module):
             ``(streams, channels, frequency)``.
         """
         # Split data into segments
-        background, data = torch.split(x, [self.psd_size, self.size], dim=-1)
-        # Use each stream's PSD source's background to calculate its PSD,
+        background, data = torch.split(x, [self.asd_size, self.size], dim=-1)
+        # Use each stream's ASD source's background to calculate its ASD,
         # so that, e.g., data with injected signals can be whitened with
-        # the PSD of raw background data
-        if psd_source is not None:
-            background = background[psd_source]
+        # the ASD of raw background data
+        if asd_source is not None:
+            background = background[asd_source]
 
         # Calculate ASDs from background segment
         asd = self.spectral_density(background.double())
@@ -156,10 +156,10 @@ class StreamWhitener(torch.nn.Module):
     def forward(
         self,
         x: Float[Tensor, "stream channel time"],
-        psd_source: Int[Tensor, " stream"] | None = None,
+        asd_source: Int[Tensor, " stream"] | None = None,
     ) -> Float[Tensor, "kernel channel time2"]:
         """
-        Estimate PSD, whiten data, and unfold kernels.
+        Estimate ASD, whiten data, and unfold kernels.
 
         Subclasses that need the ASD, for example to compute features
         from it, can override this method.
@@ -168,17 +168,17 @@ class StreamWhitener(torch.nn.Module):
             x:
                 Streams to whiten, with shape
                 ``(streams, channels, input_size)``. The first
-                ``psd_size`` samples of each stream are used to calculate
-                the PSD, and the last ``size`` samples are whitened.
-            psd_source:
+                ``asd_size`` samples of each stream are used to calculate
+                the ASD, and the last ``size`` samples are whitened.
+            asd_source:
                 ``streams`` indices. The ``i``th stream is whitened by the
-                PSD of stream ``psd_source[i]``. If left as ``None``, each
-                stream is whitened by its own PSD.
+                ASD of stream ``asd_source[i]``. If left as ``None``, each
+                stream is whitened by its own ASD.
 
         Returns:
             Kernels with shape
             ``(streams * batch_size, channels, kernel_size)``, ordered
             stream by stream.
         """
-        whitened, _ = self.whiten(x, psd_source)
+        whitened, _ = self.whiten(x, asd_source)
         return self.unfold(whitened)

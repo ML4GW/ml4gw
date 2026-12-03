@@ -13,7 +13,7 @@ class SpectralDensity(torch.nn.Module):
     density of two batches of multichannel timeseries.
 
     On ``SpectralDensity.forward`` call, if only one tensor is provided,
-    this transform will compute its power spectral density. If a second
+    this transform will compute its amplitude spectral density. If a second
     tensor is provided, the cross spectral density between the two
     timeseries will be computed. For information about the allowed
     relationships between these two tensors, see the documentation to

@@ -104,7 +104,7 @@ def fast_spectral_density(
     y: TimeSeries1to3d | Float[Tensor, "batch time"] | None = None,
 ) -> SpectrumTensor:
     """
-    Compute the power spectral density of a multichannel
+    Compute the amplitude spectral density of a multichannel
     timeseries or a batch of multichannel timeseries, or
     the cross power spectral density of two such timeseries.
     This implementation is non-exact for the two lowest
@@ -116,7 +116,7 @@ def fast_spectral_density(
 
     Args:
         x:
-            The timeseries tensor whose power spectral density
+            The timeseries tensor whose amplitude spectral density
             to compute, or for cross spectral density the
             timeseries whose fft will be conjugated. Can have
             shape ``(batch_size, num_channels, length * sample_rate)``,
@@ -140,7 +140,7 @@ def fast_spectral_density(
             ``'median'``.
         y:
             Timeseries tensor to compute cross spectral density
-            with ``x``. If left as ``None``, ``x``'s power spectral
+            with ``x``. If left as ``None``, ``x``'s amplitude spectral
             density will be returned. Otherwise, if ``x`` is 1D,
             ``y`` must also be 1D. If ``x`` is 2D, the assumption
             is that this represents a single multi-channel timeseries,
@@ -272,7 +272,7 @@ def spectral_density(
 
     Args:
         x:
-            The timeseries tensor whose power spectral density
+            The timeseries tensor whose amplitude spectral density
             to compute, or for cross spectral density the
             timeseries whose fft will be conjugated. Can have
             shape ``(batch_size, num_channels, length * sample_rate)``,

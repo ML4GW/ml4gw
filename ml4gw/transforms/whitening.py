@@ -194,7 +194,7 @@ class FixedWhiten(FittableSpectralTransform):
             fduration:
                 Desired length of the impulse response
                 of the whitening filter, in seconds.
-                Fit PSDs will have their spectrum truncated
+                Fit ASDs will have their spectrum truncated
                 to approximate this response time.
                 A longer ``fduration`` will be able to
                 handle narrower spikes in frequency, but
@@ -224,14 +224,14 @@ class FixedWhiten(FittableSpectralTransform):
             highpass:
                 Cutoff frequency, in Hz, used for highpass filtering
                 with the fit whitening filter. This is achieved by
-                setting the frequency response of the fit PSDs
+                setting the frequency response of the fit ASDs
                 in the frequency bins below this value to 0.
                 If left as ``None``, the fit filter won't have any
                 highpass filtering properties.
             lowpass:
                 Cutoff frequency, in Hz, used for lowpass filtering
                 with the fit whitening filter. This is achieved by
-                setting the frequency response of the fit PSDs
+                setting the frequency response of the fit ASDs
                 in the frequency bins above this value to 0.
                 If left as ``None``, the fit filter won't have any
                 lowpass filtering properties.
