@@ -283,7 +283,7 @@ def compute_ifo_snr(
 
     Compute the signal to noise ratio (SNR) of individual
     interferometer responses to gravitational waveforms with
-    respect to a background PSD for each interferometer. The
+    respect to a background ASD for each interferometer. The
     SNR of the :math:`i` th waveform at the :math:`j` th interferometer
     is computed as:
 
@@ -300,7 +300,8 @@ def compute_ifo_snr(
     dictated by ``sample_rate``; :math:`\\tilde{h}_{ij}` and :math:`\\tilde{h}_{ij}^*`
     indicate the fourier transform of the :math:`i` th waveform at
     the :math:`j` th inteferometer and its complex conjugate, respectively;
-    and :math:`S_n^{(j)}` is the backround PSD at the :math:`j` th interferometer.
+    and :math:`S_n^{(j)}` is the background PSD at the :math:`j` th interferometer,
+    which is the square of ``asd``.
 
     Args:
         responses:

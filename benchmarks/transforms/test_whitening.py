@@ -20,11 +20,11 @@ def test_whiten_forward(benchmark, batch_size, device, maybe_sync):
     x = torch.randn(
         batch_size, NUM_CHANNELS, NUM_SAMPLES_WHITEN, device=device
     )
-    psds = (
+    asds = (
         torch.rand(batch_size, NUM_CHANNELS, num_freqs, device=device).abs()
         + 1e-20
     )
-    benchmark(maybe_sync(whitener), x, psds)
+    benchmark(maybe_sync(whitener), x, asds)
 
 
 def test_fixed_whiten_forward(benchmark, batch_size, device, maybe_sync):

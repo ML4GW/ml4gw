@@ -18,7 +18,7 @@ class StreamRunner(torch.nn.Module):
             :class:`~ml4gw.nn.streaming.StreamWhitener` that whitens
             kernels and defines the structure of the
             :class:`~ml4gw.nn.streaming.StreamBuffer` that holds the
-            data for PSD estimation and whitening. Each update
+            data for ASD estimation and whitening. Each update
             must contain ``batch_size * stride_size`` new samples per
             stream. A subclass whose ``forward`` returns a tuple, for
             example kernels and features computed from the ASD, passes
@@ -61,7 +61,7 @@ class StreamRunner(torch.nn.Module):
             ...     def forward(self, X, X_q):
             ...         return self.time(X) + self.qscan(X_q)
             >>> whitener = StreamWhitener(
-            ...     kernel_length=8, psd_length=64,
+            ...     kernel_length=8, asd_length=64,
             ...     inference_sampling_rate=4, batch_size=16,
             ...     spectral_density=SpectralDensity(
             ...         2048, fftlength=2, average="median", fast=True
@@ -103,7 +103,7 @@ class StreamRunner(torch.nn.Module):
     def step(
         self,
         update: Float[Tensor, "stream channel time"],
-        psd_source: Int[Tensor, " stream"] | None = None,
+        asd_source: Int[Tensor, " stream"] | None = None,
     ) -> StreamOutput | tuple[StreamOutput, ...]:
         """
         Send a batch update with several streams through the model.
@@ -112,10 +112,10 @@ class StreamRunner(torch.nn.Module):
             update:
                 The new samples for this step, with shape
                 ``(streams, channels, batch_size * stride)``.
-            psd_source:
+            asd_source:
                 ``streams`` indices. The ``i``th stream of ``update`` is
-                whitened by the PSD of stream ``psd_source[i]``. If left
-                as ``None``, each stream is whitened by its own PSD.
+                whitened by the ASD of stream ``asd_source[i]``. If left
+                as ``None``, each stream is whitened by its own ASD.
 
         Returns:
             Model outputs with shape
@@ -125,7 +125,7 @@ class StreamRunner(torch.nn.Module):
         # Append the new data to the streams' state. After a reset the
         # state is None and the buffer starts from zeros.
         x, self.state = self.buffer(update, self.state)
-        kernels = self.whitener(x, psd_source)
+        kernels = self.whitener(x, asd_source)
 
         # Apply the optional transform, which is expected to take the
         # kernels and return an output of an appropriate shape for
@@ -152,7 +152,7 @@ class StreamRunner(torch.nn.Module):
     def run(
         self,
         data: Float[Tensor, "stream channel time"],
-        psd_source: Int[Tensor, " stream"] | None = None,
+        asd_source: Int[Tensor, " stream"] | None = None,
     ) -> StreamOutput | tuple[StreamOutput, ...]:
         """
         Run inference on every stream of a sequence at once.
@@ -161,10 +161,10 @@ class StreamRunner(torch.nn.Module):
             data:
                 Streams to run the model over, with shape
                 ``(streams, channels, time)``.
-            psd_source:
+            asd_source:
                 ``streams`` indices. The ``i``th stream of ``update`` is
-                whitened by the PSD of stream ``psd_source[i]``. If left
-                as ``None``, each stream is whitened by its own PSD.
+                whitened by the ASD of stream ``asd_source[i]``. If left
+                as ``None``, each stream is whitened by its own ASD.
 
         Returns:
             Model outputs with shape
@@ -183,7 +183,7 @@ class StreamRunner(torch.nn.Module):
             update = data[..., start:end]
             if last:
                 update = torch.nn.functional.pad(update, (0, layout.num_pad))
-            outputs.append(self.step(update, psd_source))
+            outputs.append(self.step(update, asd_source))
 
         # Concatenate each output's batches and trim the outputs from the
         # padded final batch. Handles multiple outputs.

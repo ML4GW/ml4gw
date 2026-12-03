@@ -4,7 +4,7 @@ Spectral Density
 .. code-block:: python
 
    """
-   Compute the power spectral density and cross-spectral density of
+   Compute the amplitude spectral density and cross-spectral density of
    batches of time-series data.
    """
 
@@ -24,8 +24,8 @@ Spectral Density
    # Example data with shape (batch_size, channels, length)
    X = torch.randn(10, 2, duration * sample_rate)
 
-   # Apply the spectral transform to compute the power spectral density of X
-   psd = spectral_density(X)
+   # Apply the spectral transform to compute the amplitude spectral density of X
+   asd = spectral_density(X)
 
    # This module can also compute the cross-spectral density between two signals
    Y = torch.randn(10, 2, duration * sample_rate)

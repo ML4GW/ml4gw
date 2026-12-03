@@ -23,10 +23,10 @@ Whitening
 
    X = torch.randn(10, 2, duration * sample_rate)
 
-   # Apply the whitening transform. Assume `psd` is the 
-   # power spectral density computed using, e.g., the 
+   # Apply the whitening transform. Assume `asd` is the 
+   # amplitude spectral density computed using, e.g., the 
    # `SpectralDensity` transform.
-   X_whitened = whitener(X, psd)
+   X_whitened = whitener(X, asd)
 
 Minimum-phase whitening
 -----------------------

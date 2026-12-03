@@ -442,7 +442,7 @@ def test_whiten(
     validate_whitened,
 ):
     # hard-coding fftlength since longer values
-    # produce higher variance estimates of the PSD.
+    # produce higher variance estimates of the ASD.
     # which lead to higher variance in whitened output.
     # Adopting this value and the associated tolerance
     # in conftest.py to stay consistent with gwpy's tests.
