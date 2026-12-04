@@ -23,7 +23,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="ml4gw.transforms" href="ml4gw.transforms.html" />
-    <link rel="prev" title="ml4gw.nn.streaming.snapshotter" href="ml4gw.nn.streaming.snapshotter.html" /> 
+    <link rel="prev" title="ml4gw.nn.streaming.whitener" href="ml4gw.nn.streaming.whitener.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -65,9 +65,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.fast_spectral_density"><code class="docutils literal notranslate"><span class="pre">fast_spectral_density()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.median"><code class="docutils literal notranslate"><span class="pre">median()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.minimum_phase_whitening_filter"><code class="docutils literal notranslate"><span class="pre">minimum_phase_whitening_filter()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.normalize_by_psd"><code class="docutils literal notranslate"><span class="pre">normalize_by_psd()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.normalize_by_asd"><code class="docutils literal notranslate"><span class="pre">normalize_by_asd()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.spectral_density"><code class="docutils literal notranslate"><span class="pre">spectral_density()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.truncate_inverse_power_spectrum"><code class="docutils literal notranslate"><span class="pre">truncate_inverse_power_spectrum()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.truncate_inverse_amplitude_spectrum"><code class="docutils literal notranslate"><span class="pre">truncate_inverse_amplitude_spectrum()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ml4gw.spectral.whiten"><code class="docutils literal notranslate"><span class="pre">whiten()</span></code></a></li>
 </ul>
 </li>
@@ -117,32 +117,32 @@ implementations. For more info, see</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.spectral.fast_spectral_density" title="ml4gw.spectral.fast_spectral_density"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fast_spectral_density</span></code></a>(x, nperseg, nstride, ...)</p></td>
-<td><p>Compute the power spectral density of a multichannel timeseries or a batch of multichannel timeseries, or the cross power spectral density of two such timeseries.</p></td>
+<td><p>Compute the amplitude spectral density of a multichannel timeseries or a batch of multichannel timeseries, or the cross power spectral density of two such timeseries.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.spectral.median" title="ml4gw.spectral.median"><code class="xref py py-obj docutils literal notranslate"><span class="pre">median</span></code></a>(x, axis)</p></td>
 <td><p>Implements a median calculation that matches numpy's behavior for an even number of elements and includes the same bias correction used by <a class="reference external" href="https://github.com/scipy/scipy/blob/main/scipy/signal/_spectral_py.py#L2066">scipy's implementation</a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.spectral.minimum_phase_whitening_filter" title="ml4gw.spectral.minimum_phase_whitening_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">minimum_phase_whitening_filter</span></code></a>(psd[, n_fft, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.spectral.minimum_phase_whitening_filter" title="ml4gw.spectral.minimum_phase_whitening_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">minimum_phase_whitening_filter</span></code></a>(asd[, n_fft, ...])</p></td>
 <td><p>Construct a causal, minimum-phase whitening filter.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.spectral.normalize_by_psd" title="ml4gw.spectral.normalize_by_psd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_by_psd</span></code></a>(X, psd, sample_rate, pad[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.spectral.normalize_by_asd" title="ml4gw.spectral.normalize_by_asd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_by_asd</span></code></a>(X, asd, sample_rate, pad[, ...])</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.spectral.spectral_density" title="ml4gw.spectral.spectral_density"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spectral_density</span></code></a>(x, nperseg, nstride, ...[, ...])</p></td>
-<td><p>Compute the power spectral density of a multichannel timeseries or a batch of multichannel timeseries.</p></td>
+<td><p>Compute the amplitude spectral density of a multichannel timeseries or a batch of multichannel timeseries.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.spectral.truncate_inverse_power_spectrum" title="ml4gw.spectral.truncate_inverse_power_spectrum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">truncate_inverse_power_spectrum</span></code></a>(psd, ...[, ...])</p></td>
-<td><p>Truncate the length of the time domain response of a whitening filter built using the specified <code class="docutils literal notranslate"><span class="pre">psd</span></code> so that it has maximum length <code class="docutils literal notranslate"><span class="pre">fduration</span></code> seconds.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.spectral.truncate_inverse_amplitude_spectrum" title="ml4gw.spectral.truncate_inverse_amplitude_spectrum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">truncate_inverse_amplitude_spectrum</span></code></a>(asd, ...)</p></td>
+<td><p>Truncate the length of the time domain response of a whitening filter built using the specified <code class="docutils literal notranslate"><span class="pre">asd</span></code> so that it has maximum length <code class="docutils literal notranslate"><span class="pre">fduration</span></code> seconds.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.spectral.whiten" title="ml4gw.spectral.whiten"><code class="xref py py-obj docutils literal notranslate"><span class="pre">whiten</span></code></a>(X, psd, fduration, sample_rate[, ...])</p></td>
-<td><p>Whiten a batch of timeseries using the specified background one-sided power spectral densities (PSDs), modified to have the desired time domain response length <code class="docutils literal notranslate"><span class="pre">fduration</span></code> and possibly to highpass/lowpass filter.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.spectral.whiten" title="ml4gw.spectral.whiten"><code class="xref py py-obj docutils literal notranslate"><span class="pre">whiten</span></code></a>(X, asd, fduration, sample_rate[, ...])</p></td>
+<td><p>Whiten a batch of timeseries using the specified background one-sided amplitude spectral densities (ASDs), modified to have the desired time domain response length <code class="docutils literal notranslate"><span class="pre">fduration</span></code> and possibly to highpass/lowpass filter.</p></td>
 </tr>
 </tbody>
 </table>
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.spectral.fast_spectral_density">
 <span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">fast_spectral_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nperseg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstride</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">average</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.fast_spectral_density" title="Link to this definition"></a></dt>
-<dd><p>Compute the power spectral density of a multichannel
+<dd><p>Compute the amplitude spectral density of a multichannel
 timeseries or a batch of multichannel timeseries, or
 the cross power spectral density of two such timeseries.
 This implementation is non-exact for the two lowest
@@ -154,7 +154,7 @@ frequency components are going to be discarded anyway.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor whose power spectral density
+<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor whose amplitude spectral density
 to compute, or for cross spectral density the
 timeseries whose fft will be conjugated. Can have
 shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">num_channels,</span> <span class="pre">length</span> <span class="pre">*</span> <span class="pre">sample_rate)</span></code>,
@@ -162,17 +162,19 @@ shape <code class="docutils literal notranslate"><span class="pre">(batch_size,<
 <code class="docutils literal notranslate"><span class="pre">(length</span> <span class="pre">*</span> <span class="pre">sample_rate)</span></code>.</p></li>
 <li><p><strong>nperseg</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) -- Number of samples included in each FFT window</p></li>
 <li><p><strong>nstride</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) -- Stride between FFT windows</p></li>
-<li><p><strong>window</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{nperseg//2+1}']</span></code></span>) -- Window array to multiply by each FFT window before
-FFT computation. Should have length <code class="docutils literal notranslate"><span class="pre">nperseg</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p></li>
-<li><p><strong>scale</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- Scale factor to multiply the FFT'd data by, related to
+<li><p><strong>window</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{nperseg}']</span></code></span>) -- Window array to multiply by each FFT window before
+FFT computation. Should have length <code class="docutils literal notranslate"><span class="pre">nperseg</span></code>.</p></li>
+<li><p><strong>scale</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'']</span></code></span>) -- Scale factor to multiply the FFT'd data by, related to
 desired units for output tensor (e.g. letting this equal
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(sample_rate</span> <span class="pre">*</span> <span class="pre">(window**2).sum())</span></code> will give output
-units of density, :math``text{Hz}^-1``.</p></li>
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(sample_rate</span> <span class="pre">*</span> <span class="pre">(window**2).sum())</span></code> will give an
+amplitude spectral density in units of
+<span class="math notranslate nohighlight">\(\text{Hz}^{-1/2}\)</span>, and a cross spectral density in
+units of <span class="math notranslate nohighlight">\(\text{Hz}^{-1}\)</span>.</p></li>
 <li><p><strong>average</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) -- How to aggregate the contributions of each FFT window to
 the spectral density. Allowed options are <code class="docutils literal notranslate"><span class="pre">'mean'</span></code> and
 <code class="docutils literal notranslate"><span class="pre">'median'</span></code>.</p></li>
-<li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- Timeseries tensor to compute cross spectral density
-with <code class="docutils literal notranslate"><span class="pre">x</span></code>. If left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>'s power spectral
+<li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">time']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- Timeseries tensor to compute cross spectral density
+with <code class="docutils literal notranslate"><span class="pre">x</span></code>. If left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>'s amplitude spectral
 density will be returned. Otherwise, if <code class="docutils literal notranslate"><span class="pre">x</span></code> is 1D,
 <code class="docutils literal notranslate"><span class="pre">y</span></code> must also be 1D. If <code class="docutils literal notranslate"><span class="pre">x</span></code> is 2D, the assumption
 is that this represents a single multi-channel timeseries,
@@ -195,11 +197,13 @@ channel in <code class="docutils literal notranslate"><span class="pre">x</span>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">frequency']</span></code></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Inexact[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Inexact[Tensor,</span> <span class="pre">'channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Inexact[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">frequency']</span></code></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Tensor of power spectral densities of <code class="docutils literal notranslate"><span class="pre">x</span></code> or its cross spectral
-density with the timeseries in <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
+<dd class="field-odd"><p>Tensor of amplitude spectral densities of <code class="docutils literal notranslate"><span class="pre">x</span></code>, or, if <code class="docutils literal notranslate"><span class="pre">y</span></code> is
+given, the complex cross spectral density of <code class="docutils literal notranslate"><span class="pre">x</span></code> with <code class="docutils literal notranslate"><span class="pre">y</span></code>.
+Unlike the amplitude spectral density, the cross spectral
+density is not square-rooted.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -226,22 +230,22 @@ the same bias correction used by
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.spectral.minimum_phase_whitening_filter">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">minimum_phase_whitening_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_fft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">validate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.minimum_phase_whitening_filter" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">minimum_phase_whitening_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_fft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">validate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.minimum_phase_whitening_filter" title="Link to this definition"></a></dt>
 <dd><p>Construct a causal, minimum-phase whitening filter.</p>
-<p>The filter is obtained by spectral factorization of the inverse power
-spectral density using a folded real cepstrum. Its one-sided frequency
-response has magnitude <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">sqrt(psd)</span></code>, while its phase minimizes the
-delay of the corresponding impulse response.</p>
+<p>The filter is obtained by spectral factorization of the inverse
+amplitude spectral density using a folded real cepstrum. Its one-sided
+frequency response has magnitude <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">asd</span></code>, while its phase minimizes
+the delay of the corresponding impulse response.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>psd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'num_ifos</span> <span class="pre">frequency']</span></code></span>) -- A strictly positive, finite one-sided power spectral density.
+<li><p><strong>asd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span>) -- A strictly positive, finite one-sided amplitude spectral density.
 Any leading dimensions are treated as batch dimensions.
-Use double precision for unscaled physical PSDs whose values may
+Use double precision for unscaled physical ASDs whose values may
 fall below the representable range of <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>.</p></li>
 <li><p><strong>n_fft</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- Length of the desired impulse response. If omitted, an even
-length of <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">(psd.size(-1)</span> <span class="pre">-</span> <span class="pre">1)</span></code> is inferred.</p></li>
-<li><p><strong>validate</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) -- If <code class="docutils literal notranslate"><span class="pre">True</span></code>, verify that all PSD values are finite and positive.
+length of <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">(asd.size(-1)</span> <span class="pre">-</span> <span class="pre">1)</span></code> is inferred.</p></li>
+<li><p><strong>validate</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) -- If <code class="docutils literal notranslate"><span class="pre">True</span></code>, verify that all ASD values are finite and positive.
 Disable only when these properties are guaranteed by the caller,
 since validating a GPU tensor synchronizes with the host.</p></li>
 </ul>
@@ -251,13 +255,13 @@ since validating a GPU tensor synchronizes with the host.</p></li>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><dl class="simple">
-<dt>A real-valued impulse response with the same leading dimensions as</dt><dd><p><code class="docutils literal notranslate"><span class="pre">psd</span></code> and length <code class="docutils literal notranslate"><span class="pre">n_fft</span></code>.</p>
+<dt>A real-valued impulse response with the same leading dimensions as</dt><dd><p><code class="docutils literal notranslate"><span class="pre">asd</span></code> and length <code class="docutils literal notranslate"><span class="pre">n_fft</span></code>.</p>
 </dd>
 </dl>
 </p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> -- If the PSD shape is inconsistent with <code class="docutils literal notranslate"><span class="pre">n_fft</span></code>, or, when
+<dd class="field-even"><p><strong>ValueError</strong> -- If the ASD shape is inconsistent with <code class="docutils literal notranslate"><span class="pre">n_fft</span></code>, or, when
     <code class="docutils literal notranslate"><span class="pre">validate</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, if it contains a non-finite or
     non-positive value.</p>
 </dd>
@@ -268,13 +272,13 @@ since validating a GPU tensor synchronizes with the host.</p></li>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="ml4gw.spectral.normalize_by_psd">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">normalize_by_psd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pad</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.normalize_by_psd" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="ml4gw.spectral.normalize_by_asd">
+<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">normalize_by_asd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pad</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.normalize_by_asd" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>X</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch num_ifos time'</em><em>]</em>)</p></li>
-<li><p><strong>psd</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'num_ifos frequency'</em><em>]</em>)</p></li>
+<li><p><strong>X</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch channel time'</em><em>]</em>)</p></li>
+<li><p><strong>asd</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'frequency'</em><em>] </em><em>| </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'#channel frequency'</em><em>] </em><em>| </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'#batch #channel frequency'</em><em>]</em>)</p></li>
 <li><p><strong>sample_rate</strong> (<em>float</em>)</p></li>
 <li><p><strong>pad</strong> (<em>int</em>)</p></li>
 <li><p><strong>crop</strong> (<em>bool</em>)</p></li>
@@ -286,27 +290,26 @@ since validating a GPU tensor synchronizes with the host.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.spectral.spectral_density">
 <span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">spectral_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nperseg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstride</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">average</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.spectral_density" title="Link to this definition"></a></dt>
-<dd><p>Compute the power spectral density of a multichannel
+<dd><p>Compute the amplitude spectral density of a multichannel
 timeseries or a batch of multichannel timeseries.
 This implementation is exact for all frequency bins, but
 slower than the fast implementation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor whose power spectral density
-to compute, or for cross spectral density the
-timeseries whose fft will be conjugated. Can have
+<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor whose amplitude spectral density
+to compute. Can have
 shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">num_channels,</span> <span class="pre">length</span> <span class="pre">*</span> <span class="pre">sample_rate)</span></code>,
 <code class="docutils literal notranslate"><span class="pre">(num_channels,</span> <span class="pre">length</span> <span class="pre">*</span> <span class="pre">sample_rate)</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">(length</span> <span class="pre">*</span> <span class="pre">sample_rate)</span></code>.</p></li>
 <li><p><strong>nperseg</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) -- Number of samples included in each FFT window</p></li>
 <li><p><strong>nstride</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) -- Stride between FFT windows</p></li>
-<li><p><strong>window</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{nperseg//2+1}']</span></code></span>) -- Window array to multiply by each FFT window before
-FFT computation. Should have length <code class="docutils literal notranslate"><span class="pre">nperseg</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p></li>
-<li><p><strong>scale</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- Scale factor to multiply the FFT'd data by, related to
+<li><p><strong>window</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{nperseg}']</span></code></span>) -- Window array to multiply by each FFT window before
+FFT computation. Should have length <code class="docutils literal notranslate"><span class="pre">nperseg</span></code>.</p></li>
+<li><p><strong>scale</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'']</span></code></span>) -- Scale factor to multiply the FFT'd data by, related to
 desired units for output tensor (e.g. letting this equal
 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(sample_rate</span> <span class="pre">*</span> <span class="pre">(window**2).sum())</span></code> will give output
-units of density, <span class="math notranslate nohighlight">\(\text{Hz}^-1\)</span>.</p></li>
+units of <span class="math notranslate nohighlight">\(\text{Hz}^{-1/2}\)</span>.</p></li>
 <li><p><strong>average</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) -- How to aggregate the contributions of each FFT window to
 the spectral density. Allowed options are <code class="docutils literal notranslate"><span class="pre">'mean'</span></code> and
 <code class="docutils literal notranslate"><span class="pre">'median'</span></code>.</p></li>
@@ -319,13 +322,13 @@ the spectral density. Allowed options are <code class="docutils literal notransl
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="ml4gw.spectral.truncate_inverse_power_spectrum">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">truncate_inverse_power_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fduration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.truncate_inverse_power_spectrum" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="ml4gw.spectral.truncate_inverse_amplitude_spectrum">
+<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">truncate_inverse_amplitude_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fduration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.truncate_inverse_amplitude_spectrum" title="Link to this definition"></a></dt>
 <dd><p>Truncate the length of the time domain response
 of a whitening filter built using the specified
-<code class="docutils literal notranslate"><span class="pre">psd</span></code> so that it has maximum length <code class="docutils literal notranslate"><span class="pre">fduration</span></code>
+<code class="docutils literal notranslate"><span class="pre">asd</span></code> so that it has maximum length <code class="docutils literal notranslate"><span class="pre">fduration</span></code>
 seconds. This is meant to mitigate the impact
-of sharp features in the background PSD causing
+of sharp features in the background ASD causing
 time domain responses longer than the segments
 to which the whitening filter will be applied.</p>
 <p>Implementation details adapted from
@@ -333,11 +336,11 @@ to which the whitening filter will be applied.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>psd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'num_ifos</span> <span class="pre">frequency']</span></code></span>) -- The one-sided power spectral density used
+<li><p><strong>asd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span>) -- The one-sided amplitude spectral density used
 to construct a whitening filter.</p></li>
-<li><p><strong>fduration</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- Desired length in seconds of the time domain
+<li><p><strong>fduration</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- Desired length in seconds of the time domain
 response of a whitening filter built using
-this PSD, or a window of this length to taper
+this ASD, or a window of this length to taper
 the edges of the time domain response of the
 filter. If passed as a float, a Hann window
 of this length will be used.</p></li>
@@ -353,11 +356,11 @@ as <code class="docutils literal notranslate"><span class="pre">None</span></cod
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'num_ifos</span> <span class="pre">frequency']</span></code></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><dl class="simple">
-<dt>The PSD with its time domain response truncated</dt><dd><p>to <code class="docutils literal notranslate"><span class="pre">fduration</span></code> and any filtered frequencies
+<dt>The ASD with its time domain response truncated</dt><dd><p>to <code class="docutils literal notranslate"><span class="pre">fduration</span></code> and any filtered frequencies
 tapered.</p>
 </dd>
 </dl>
@@ -368,28 +371,28 @@ tapered.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.spectral.whiten">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">whiten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fduration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.whiten" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">ml4gw.spectral.</span></span><span class="sig-name descname"><span class="pre">whiten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fduration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.spectral.whiten" title="Link to this definition"></a></dt>
 <dd><p>Whiten a batch of timeseries using the specified
-background one-sided power spectral densities (PSDs),
+background one-sided amplitude spectral densities (ASDs),
 modified to have the desired time domain response length
 <code class="docutils literal notranslate"><span class="pre">fduration</span></code> and possibly to highpass/lowpass filter.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>X</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">num_ifos</span> <span class="pre">time']</span></code></span>) -- batch of multichannel timeseries to whiten</p></li>
-<li><p><strong>psd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'num_ifos</span> <span class="pre">frequency']</span></code></span>) -- PSDs use to whiten the data. The frequency
+<li><p><strong>X</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- batch of multichannel timeseries to whiten</p></li>
+<li><p><strong>asd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span>) -- ASDs used to whiten the data. The frequency
 response of the whitening filter will be roughly
-the inverse of the square root of this PSD, ensuring
-that data from the same distribution will have
-approximately uniform power after whitening.
+the inverse of this ASD, ensuring that data from
+the same distribution will have approximately uniform
+power after whitening.
 If 2D, each batch element in <code class="docutils literal notranslate"><span class="pre">X</span></code> will be whitened
-using the same PSDs. If 3D, each batch element will
-be whitened by the PSDs contained along the 0th
-dimenion of <code class="docutils literal notranslate"><span class="pre">psd</span></code>, and so the first two dimensions
-of <code class="docutils literal notranslate"><span class="pre">X</span></code> and <code class="docutils literal notranslate"><span class="pre">psd</span></code> should match.</p></li>
-<li><p><strong>fduration</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- Desired length in seconds of the time domain
+using the same ASDs. If 3D, each batch element will
+be whitened by the ASDs contained along the 0th
+dimension of <code class="docutils literal notranslate"><span class="pre">asd</span></code>, and so the first two dimensions
+of <code class="docutils literal notranslate"><span class="pre">X</span></code> and <code class="docutils literal notranslate"><span class="pre">asd</span></code> should match.</p></li>
+<li><p><strong>fduration</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- Desired length in seconds of the time domain
 response of a whitening filter built using
-this PSD, or a window of this length to taper
+this ASD, or a window of this length to taper
 the edges of the time domain response of the
 filter. If passed as a float, a Hann window
 of this length will be used. Moreover, half of
@@ -412,7 +415,7 @@ full timeseries.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">num_ifos</span> <span class="pre">time']</span></code></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time2']</span></code></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><dl class="simple">
@@ -430,7 +433,7 @@ full timeseries.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ml4gw.nn.streaming.snapshotter.html" class="btn btn-neutral float-left" title="ml4gw.nn.streaming.snapshotter" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ml4gw.nn.streaming.whitener.html" class="btn btn-neutral float-left" title="ml4gw.nn.streaming.whitener" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="ml4gw.transforms.html" class="btn btn-neutral float-right" title="ml4gw.transforms" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

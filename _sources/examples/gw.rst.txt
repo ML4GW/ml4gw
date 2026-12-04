@@ -41,15 +41,15 @@ Gravitational-wave projection and SNR calculation
 
    """
    Compute the signal-to-noise ratio (SNR) of a batch of waveforms
-   relative to a given noise power spectral density (PSD).
+   relative to a given noise amplitude spectral density (ASD).
    """
 
    from ml4gw.gw import compute_network_snr
 
    # Assume `waveforms` is a batch of waveforms with shape
    # (num_waveforms, num_detectors, num_samples) and 
-   # `psd` is a batch of power spectral densities. See the
-   # docstring for details on the allowed PSD shapes.
+   # `asd` is a batch of amplitude spectral densities. See the
+   # docstring for details on the allowed ASD shapes.
 
    # Highpass determines the minimum frequency for the SNR calculation.
    highpass = 20
@@ -59,7 +59,7 @@ Gravitational-wave projection and SNR calculation
 
    snr = compute_network_snr(
       responses=waveforms,
-      psd=psd,
+      asd=asd,
       sample_rate=sample_rate,
       highpass=highpass,
    )

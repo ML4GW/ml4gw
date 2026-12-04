@@ -56,7 +56,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#batch-waveforms-generation">Batch waveforms generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#time-domain-waveforms">Time-domain waveforms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#waveform-projection">Waveform projection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#psd-estimation">PSD Estimation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#asd-estimation">ASD Estimation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#snr-calculation">SNR Calculation</a></li>
 </ul>
 </li>
@@ -224,7 +224,7 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/6d49869251dd29a1629f5e7c259f6bd15935a358f339de5cc10754b6964af7fd.png" src="../_images/6d49869251dd29a1629f5e7c259f6bd15935a358f339de5cc10754b6964af7fd.png" />
+<img alt="../_images/7eba587dc4c9580a9ac2dcf72864a96919baac718c7d58b4ce8e728156d1d013.png" src="../_images/7eba587dc4c9580a9ac2dcf72864a96919baac718c7d58b4ce8e728156d1d013.png" />
 </div>
 </div>
 </section>
@@ -247,7 +247,7 @@ which makes BBH detection a good test case.</p>
     <span class="s2">"inclination"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">]),</span>
 <span class="p">}</span>
 
-<span class="n">approximant_deco</span> <span class="o">=</span> <span class="n">IMRPhenomDECO</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<span class="n">approximant_deco</span> <span class="o">=</span> <span class="n">IMRPhenomDECO</span><span class="p">()</span>
 
 <span class="c1"># generate PhenomDECO waveforms for a range of compactness</span>
 <span class="n">h_dict</span><span class="o">=</span><span class="p">{}</span>
@@ -284,7 +284,7 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/99201988c5845cd24084909b6fdfd199c2c8f2b0e9b34b097b8a333e858877dd.png" src="../_images/99201988c5845cd24084909b6fdfd199c2c8f2b0e9b34b097b8a333e858877dd.png" />
+<img alt="../_images/78d4594f19a5375ea3ec12b8380b4700a71e200dcbf876fc55048a4ba6ecfc63.png" src="../_images/78d4594f19a5375ea3ec12b8380b4700a71e200dcbf876fc55048a4ba6ecfc63.png" />
 </div>
 </div>
 </section>
@@ -359,7 +359,7 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/c42bd3584b70983d388c80f6bfd0519675b9679575ad8597918c6c2e6723e412.png" src="../_images/c42bd3584b70983d388c80f6bfd0519675b9679575ad8597918c6c2e6723e412.png" />
+<img alt="../_images/5dc863f74268ce1c232efba32c1122ffc1e9c3fc13146a18921d41739b268003.png" src="../_images/5dc863f74268ce1c232efba32c1122ffc1e9c3fc13146a18921d41739b268003.png" />
 </div>
 </div>
 </section>
@@ -412,7 +412,7 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/4ff4ef64213a276570a16ab6fca8e1ec0c85e7065830242d7e98d7163580ba54.png" src="../_images/4ff4ef64213a276570a16ab6fca8e1ec0c85e7065830242d7e98d7163580ba54.png" />
+<img alt="../_images/bf2ea571467e74e6d8158dc56e43e408b7a2bc5aa42b385598994dae3468de0f.png" src="../_images/bf2ea571467e74e6d8158dc56e43e408b7a2bc5aa42b385598994dae3468de0f.png" />
 </div>
 </div>
 </section>
@@ -473,13 +473,13 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/27b966415cc56d7015293c71bea46aa88a9c33f13a5570a67103700505cf190d.png" src="../_images/27b966415cc56d7015293c71bea46aa88a9c33f13a5570a67103700505cf190d.png" />
+<img alt="../_images/cb04896c73291d036680f0aa52b2fda6c81c4cc9e822889fc4b9f9b5c03be19c.png" src="../_images/cb04896c73291d036680f0aa52b2fda6c81c4cc9e822889fc4b9f9b5c03be19c.png" />
 </div>
 </div>
 </section>
-<section id="psd-estimation">
-<h3>PSD Estimation<a class="headerlink" href="#psd-estimation" title="Link to this heading"></a></h3>
-<p>Now that we have our waveforms generated, one thing we might want to do is calculate their SNRs with respect to some background data. To do that, we’ll need the power spectral density (PSD) of the background. The <a class="reference external" href="https://github.com/ML4GW/ml4gw/blob/main/ml4gw/transforms/spectral.py"><code class="docutils literal notranslate"><span class="pre">SpectralDensity</span></code></a> module can take a batch of multi-channel timeseries data and compute the PSD along the time dimension. We’ll begin by downloading some background data from the Gravitational Wave Open Science Center (GWOSC). This data comes from the Hanford and Livingston and was taken during O3.</p>
+<section id="asd-estimation">
+<h3>ASD Estimation<a class="headerlink" href="#asd-estimation" title="Link to this heading"></a></h3>
+<p>Now that we have our waveforms generated, one thing we might want to do is calculate their SNRs with respect to some background data. To do that, we’ll need the amplitude spectral density (ASD) of the background. The <a class="reference external" href="https://github.com/ML4GW/ml4gw/blob/main/ml4gw/transforms/spectral.py"><code class="docutils literal notranslate"><span class="pre">SpectralDensity</span></code></a> module can take a batch of multi-channel timeseries data and compute the ASD along the time dimension. We’ll begin by downloading some background data from the Gravitational Wave Open Science Center (GWOSC). This data comes from the Hanford and Livingston and was taken during O3.</p>
 <p>One important piece to note is that, due to the scale of the strain, the background data is cast to <code class="docutils literal notranslate"><span class="pre">double</span></code> precision before being given to the module to avoid certain values being zeroed out.</p>
 <p>Future feature:</p>
 <ul class="simple">
@@ -527,7 +527,7 @@ which makes BBH detection a good test case.</p>
     <span class="n">ts_dict</span> <span class="o">=</span> <span class="n">ts_dict</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">)</span>
     <span class="n">ts_dict</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"hdf5"</span><span class="p">)</span>
 
-<span class="c1"># Load in one of the background files to compute PSDs</span>
+<span class="c1"># Load in one of the background files to compute ASDs</span>
 <span class="n">background_file</span> <span class="o">=</span> <span class="n">background_dir</span> <span class="o">/</span> <span class="s2">"background-1240579783-7829.hdf5"</span>
 <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">background_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">background</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="n">ifo</span><span class="p">][:])</span> <span class="k">for</span> <span class="n">ifo</span> <span class="ow">in</span> <span class="n">ifos</span><span class="p">]</span>
@@ -549,8 +549,8 @@ which makes BBH detection a good test case.</p>
 <span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
 
 <span class="c1"># Note cast to double</span>
-<span class="n">psd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">background</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">psd</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">asd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">background</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">asd</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -560,30 +560,30 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 </div>
-<p>We can plot the PSDs and see that they look as expected:</p>
+<p>We can plot the ASDs and see that they look as expected:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">freqs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nyquist</span><span class="p">,</span> <span class="n">psd</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="n">psd</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"H1"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="n">psd</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"L1"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">freqs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nyquist</span><span class="p">,</span> <span class="n">asd</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="n">asd</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"H1"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="n">asd</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"L1"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">xscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">yscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Frequency (Hz)"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"PSD (1/Hz)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"ASD (1/Hz$^{1/2}$)"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/f442084a93d7b021720a4a406ffe85d89d7329d4916edacd58074babdca0fa1c.png" src="../_images/f442084a93d7b021720a4a406ffe85d89d7329d4916edacd58074babdca0fa1c.png" />
+<img alt="../_images/d8a3ca98237558176b31126ca8aea3df69dff968e3a7b45f673ff9c96bea2678.png" src="../_images/d8a3ca98237558176b31126ca8aea3df69dff968e3a7b45f673ff9c96bea2678.png" />
 </div>
 </div>
 </section>
 <section id="snr-calculation">
 <h3>SNR Calculation<a class="headerlink" href="#snr-calculation" title="Link to this heading"></a></h3>
-<p>With the PSD from H1 and L1, we can calculate the SNRs of the waveforms we generated.</p>
-<p>Note: the shape of the PSDs is determined by the sampling rate and the FFT length used in the calculation, and so may not match up with the shape of the FFT’ed waveforms. We can interpolate the PSDs so that the dimensions match.</p>
+<p>With the ASD from H1 and L1, we can calculate the SNRs of the waveforms we generated.</p>
+<p>Note: the shape of the ASDs is determined by the sampling rate and the FFT length used in the calculation, and so may not match up with the shape of the FFT’ed waveforms. We can interpolate the ASDs so that the dimensions match.</p>
 <p>Future feature:</p>
 <ul class="simple">
 <li><p>Do this interpolation automatically</p></li>
@@ -593,12 +593,12 @@ which makes BBH detection a good test case.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ml4gw.gw</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_ifo_snr</span><span class="p">,</span> <span class="n">compute_network_snr</span>
 
 <span class="c1"># Note need to interpolate</span>
-<span class="k">if</span> <span class="n">psd</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">num_freqs</span><span class="p">:</span>
+<span class="k">if</span> <span class="n">asd</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">num_freqs</span><span class="p">:</span>
     <span class="c1"># Adding dummy dimensions for consistency</span>
-    <span class="k">while</span> <span class="n">psd</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
-        <span class="n">psd</span> <span class="o">=</span> <span class="n">psd</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
-    <span class="n">psd</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span>
-        <span class="n">psd</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">num_freqs</span><span class="p">,),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"linear"</span>
+    <span class="k">while</span> <span class="n">asd</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">asd</span> <span class="o">=</span> <span class="n">asd</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+    <span class="n">asd</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span>
+        <span class="n">asd</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">num_freqs</span><span class="p">,),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"linear"</span>
     <span class="p">)</span>
 
 <span class="c1"># We can compute both the individual and network SNRs</span>
@@ -607,18 +607,18 @@ which makes BBH detection a good test case.</p>
 <span class="c1"># TODO: There's probably no reason to have multiple functions</span>
 <span class="n">h1_snr</span> <span class="o">=</span> <span class="n">compute_ifo_snr</span><span class="p">(</span>
     <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
-    <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
     <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
     <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">l1_snr</span> <span class="o">=</span> <span class="n">compute_ifo_snr</span><span class="p">(</span>
     <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span>
-    <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span>
     <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
     <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">network_snr</span> <span class="o">=</span> <span class="n">compute_network_snr</span><span class="p">(</span>
-    <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">,</span> <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span>
+    <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">,</span> <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -627,8 +627,8 @@ which makes BBH detection a good test case.</p>
 <p>Let’s plot histograms of each of these SNR arrays:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">h1_snr</span><span class="o">.</span><span class="n">cpu</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"H1"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">l1_snr</span><span class="o">.</span><span class="n">cpu</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"L1"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">h1_snr</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"H1"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">l1_snr</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"L1"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">network_snr</span><span class="o">.</span><span class="n">cpu</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Network"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"SNR"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Count"</span><span class="p">)</span>
@@ -639,7 +639,7 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/719cbff0e3a56de8d004c33c85af64754636e1f4cb584529d719ee43415fb971.png" src="../_images/719cbff0e3a56de8d004c33c85af64754636e1f4cb584529d719ee43415fb971.png" />
+<img alt="../_images/df02d5e1f9fc08e80fb88933d30b2a6534e02909d125eb6409ccea94ef42eb0f.png" src="../_images/df02d5e1f9fc08e80fb88933d30b2a6534e02909d125eb6409ccea94ef42eb0f.png" />
 </div>
 </div>
 <p>This looks more or less like expected. But we’ve got a lot of low SNR signals, which a search will have trouble detecting. We can rescale our waveforms so that the SNR distribution is more favorable. This could be useful for something like curriculum learning: your network could begin with higher SNR events, and slowly be shown lower SNR events as training continues.</p>
@@ -653,13 +653,13 @@ which makes BBH detection a good test case.</p>
 <span class="n">waveforms</span> <span class="o">=</span> <span class="n">reweight_snrs</span><span class="p">(</span>
     <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">,</span>
     <span class="n">target_snrs</span><span class="o">=</span><span class="n">target_snrs</span><span class="p">,</span>
-    <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">,</span>
+    <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span>
     <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
     <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">network_snr</span> <span class="o">=</span> <span class="n">compute_network_snr</span><span class="p">(</span>
-    <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">,</span> <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span>
+    <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">,</span> <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">highpass</span><span class="o">=</span><span class="n">f_min</span>
 <span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">network_snr</span><span class="o">.</span><span class="n">cpu</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Network"</span><span class="p">)</span>
@@ -672,7 +672,7 @@ which makes BBH detection a good test case.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/b7d1fe9b8fa05859bfd21e34e256c15d7275e2bdf15a0f3d8588a3be7eaa0277.png" src="../_images/b7d1fe9b8fa05859bfd21e34e256c15d7275e2bdf15a0f3d8588a3be7eaa0277.png" />
+<img alt="../_images/ceb3460339c092a0a7683030415fa026fd9c078093970000c99ac204f2837a1b.png" src="../_images/ceb3460339c092a0a7683030415fa026fd9c078093970000c99ac204f2837a1b.png" />
 </div>
 </div>
 <p>We now have a set of waveforms that are much easier to detect.</p>
@@ -707,12 +707,12 @@ background-1240624412-20000.hdf5
 <span class="c1"># Defining some parameters for future use, and to</span>
 <span class="c1"># determine the size of the windows to sample.</span>
 <span class="c1"># We're going to be whitening the last part of each</span>
-<span class="c1"># window with a PSD calculated from the first part,</span>
+<span class="c1"># window with a ASD calculated from the first part,</span>
 <span class="c1"># so we need to grab enough data to do that</span>
 
-<span class="c1"># Length of data used to estimate PSD</span>
-<span class="n">psd_length</span> <span class="o">=</span> <span class="mi">16</span>
-<span class="n">psd_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">psd_length</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
+<span class="c1"># Length of data used to estimate ASD</span>
+<span class="n">asd_length</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">asd_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">asd_length</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
 
 <span class="c1"># Length of filter. A segment of length fduration / 2</span>
 <span class="c1"># will be cropped from either side after whitening</span>
@@ -723,7 +723,7 @@ background-1240624412-20000.hdf5
 <span class="n">kernel_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
 
 <span class="c1"># Total length of data to sample</span>
-<span class="n">window_length</span> <span class="o">=</span> <span class="n">psd_length</span> <span class="o">+</span> <span class="n">fduration</span> <span class="o">+</span> <span class="n">kernel_length</span>
+<span class="n">window_length</span> <span class="o">=</span> <span class="n">asd_length</span> <span class="o">+</span> <span class="n">fduration</span> <span class="o">+</span> <span class="n">kernel_length</span>
 
 <span class="n">fnames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">background_dir</span><span class="o">.</span><span class="n">iterdir</span><span class="p">())</span>
 <span class="n">dataloader</span> <span class="o">=</span> <span class="n">Hdf5TimeSeriesDataset</span><span class="p">(</span>
@@ -751,7 +751,7 @@ background-1240624412-20000.hdf5
 </section>
 <section id="whitening">
 <h2>Whitening<a class="headerlink" href="#whitening" title="Link to this heading"></a></h2>
-<p>It’s crucial to normalize your data before putting it through a neural network, and whitening provides a physically meaningful way of doing that. The <a class="reference external" href="https://github.com/ML4GW/ml4gw/blob/6c68f4bade88362d5d6d27e912410a84765d09a0/ml4gw/transforms/whitening.py#L15"><code class="docutils literal notranslate"><span class="pre">Whiten</span></code></a> module will whiten and optionally highpass batches of multi-channel data with a provided set of PSDs. If the tensor of PSDs is 2D, each batch element of data will be whitened using the same PSDs. If 3D, each batch element will be whitened by the PSDs contained along the 0th dimension. In other words, you can provide a single PSD for each channel to whiten all elements in that channel, or you can provide a PSD for each element. We’re doing the latter here.</p>
+<p>It’s crucial to normalize your data before putting it through a neural network, and whitening provides a physically meaningful way of doing that. The <a class="reference external" href="https://github.com/ML4GW/ml4gw/blob/6c68f4bade88362d5d6d27e912410a84765d09a0/ml4gw/transforms/whitening.py#L15"><code class="docutils literal notranslate"><span class="pre">Whiten</span></code></a> module will whiten and optionally highpass batches of multi-channel data with a provided set of ASDs. If the tensor of ASDs is 2D, each batch element of data will be whitened using the same ASDs. If 3D, each batch element will be whitened by the ASDs contained along the 0th dimension. In other words, you can provide a single ASD for each channel to whiten all elements in that channel, or you can provide a ASD for each element. We’re doing the latter here.</p>
 <p>Note that the whitening process by default removes <code class="docutils literal notranslate"><span class="pre">fduration</span> <span class="pre">/</span> <span class="pre">2</span></code> seconds from either side of the input data, though <code class="docutils literal notranslate"><span class="pre">crop</span> <span class="pre">=</span> <span class="pre">False</span></code> can be set when calling.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -762,37 +762,39 @@ background-1240624412-20000.hdf5
 <span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
 
 <span class="c1"># Use the background from earlier to demonstrate whitening</span>
-<span class="c1"># with a 2D PSD tensor.</span>
-<span class="n">psd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">background</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"2D PSD shape: </span><span class="si">{</span><span class="n">psd</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">whitened</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">background_samples</span><span class="p">,</span> <span class="n">psd</span><span class="o">.</span><span class="n">squeeze</span><span class="p">())</span>
+<span class="c1"># with a 2D ASD tensor.</span>
+<span class="n">asd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">background</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"2D ASD shape: </span><span class="si">{</span><span class="n">asd</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">whitened</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">background_samples</span><span class="p">,</span> <span class="n">asd</span><span class="o">.</span><span class="n">squeeze</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Whitened shape: </span><span class="si">{</span><span class="n">whitened</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Now with a 3D PSD tensor. Using local background for whitening</span>
+<span class="c1"># Now with a 3D ASD tensor. Using local background for whitening</span>
 <span class="c1"># helps the model stay robust to changing noise conditions.</span>
 
-<span class="c1"># Create PSDs using the first psd_length seconds of each sample</span>
+<span class="c1"># Create ASDs using the first asd_length seconds of each sample</span>
 <span class="c1"># with the SpectralDensity module we defined earlier</span>
-<span class="n">psd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">background_samples</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="n">psd_size</span><span class="p">]</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"3D PSD shape: </span><span class="si">{</span><span class="n">psd</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">asd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">background_samples</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="n">asd_size</span><span class="p">]</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"3D ASD shape: </span><span class="si">{</span><span class="n">asd</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Take everything after the first psd_length as our input kernel</span>
-<span class="n">kernel</span> <span class="o">=</span> <span class="n">background_samples</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">psd_size</span><span class="p">:]</span>
-<span class="c1"># And whiten using our PSDs</span>
-<span class="n">whitened_kernel</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">psd</span><span class="p">)</span>
+<span class="c1"># Take everything after the first asd_length as our input kernel</span>
+<span class="n">kernel</span> <span class="o">=</span> <span class="n">background_samples</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">asd_size</span><span class="p">:]</span>
+<span class="c1"># And whiten using our ASDs</span>
+<span class="n">whitened_kernel</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">asd</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Kernel shape: </span><span class="si">{</span><span class="n">kernel</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Whitened kernel shape: </span><span class="si">{</span><span class="n">whitened_kernel</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>2D PSD shape: torch.Size([2, 2049])
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>2D ASD shape: torch.Size([2, 2049])
 Whitened shape: torch.Size([2000, 2, 35840])
+3D ASD shape: torch.Size([2000, 2, 2049])
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>3D PSD shape: torch.Size([2000, 2, 2049])
-Kernel shape: torch.Size([2000, 2, 7168])
-Whitened kernel shape: torch.Size([2000, 2, 3072])
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Kernel shape: torch.Size([2000, 2, 7168])
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Whitened kernel shape: torch.Size([2000, 2, 3072])
 </pre></div>
 </div>
 </div>
@@ -815,8 +817,8 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/bd037611c6b1736d63b1f6cefa6292ebd4af7459d189f9f95e055b3ae288a91a.png" src="../_images/bd037611c6b1736d63b1f6cefa6292ebd4af7459d189f9f95e055b3ae288a91a.png" />
-<img alt="../_images/7ed3e790e3cf216647bbc581f8518882b9f4eb0aafcef6eeef6bc27060ae036b.png" src="../_images/7ed3e790e3cf216647bbc581f8518882b9f4eb0aafcef6eeef6bc27060ae036b.png" />
+<img alt="../_images/6e65c03643354d7c320c71992ad272310b1d9c12a63f1324036860dc53290b92.png" src="../_images/6e65c03643354d7c320c71992ad272310b1d9c12a63f1324036860dc53290b92.png" />
+<img alt="../_images/fdf0784033b0cf0590ec21cbfce02148c807252d43c617ab066b44278dd8335e.png" src="../_images/fdf0784033b0cf0590ec21cbfce02148c807252d43c617ab066b44278dd8335e.png" />
 </div>
 </div>
 <p>Next, we can add our waveforms into half of these background samples, taking care not to add them into data that will be removed during whitening. We’ll use only the final <code class="docutils literal notranslate"><span class="pre">kernel_length</span></code> seconds of each waveform.</p>
@@ -828,8 +830,8 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 <span class="c1"># The merger time was placed 0.5 seconds from the right edge,</span>
 <span class="c1"># so it ends up 1 second into the kernel</span>
 <span class="n">injected</span><span class="p">[::</span><span class="mi">2</span><span class="p">,</span> <span class="p">:,</span> <span class="n">pad</span><span class="p">:</span><span class="o">-</span><span class="n">pad</span><span class="p">]</span> <span class="o">+=</span> <span class="n">waveforms</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="o">-</span><span class="n">kernel_size</span><span class="p">:]</span>
-<span class="c1"># And whiten with the same PSDs as before</span>
-<span class="n">whitened_injected</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">injected</span><span class="p">,</span> <span class="n">psd</span><span class="p">)</span>
+<span class="c1"># And whiten with the same ASDs as before</span>
+<span class="n">whitened_injected</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">injected</span><span class="p">,</span> <span class="n">asd</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -855,8 +857,8 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/1186aa966973da7d2126b09fca5160f0420ba8f1fcf57f2052c6ef10d721ea60.png" src="../_images/1186aa966973da7d2126b09fca5160f0420ba8f1fcf57f2052c6ef10d721ea60.png" />
-<img alt="../_images/a306575f655645fbf97c6f90b1d1306a17b67712d4b00e6bd6ced6097f960a3a.png" src="../_images/a306575f655645fbf97c6f90b1d1306a17b67712d4b00e6bd6ced6097f960a3a.png" />
+<img alt="../_images/ec5aa3069acfee816d7fd69e48bf67dba416c1c3df45cc39b8f78b800b114811.png" src="../_images/ec5aa3069acfee816d7fd69e48bf67dba416c1c3df45cc39b8f78b800b114811.png" />
+<img alt="../_images/f77f7eb35022021b23d50a0ebbb1c1d168740b28834b46e0662cb5de2e05e838.png" src="../_images/f77f7eb35022021b23d50a0ebbb1c1d168740b28834b46e0662cb5de2e05e838.png" />
 </div>
 </div>
 <p>We’ll use this dataset we just created as a validation dataset during the training example, so I’ll create a tensor of labels and save everything to file.</p>
@@ -911,6 +913,12 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </pre></div>
 </div>
 </div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/william.benoit/ML4GW/ml4gw-nbrun/ml4gw/transforms/qtransform.py:103: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  window = torch.tensor((1 - xfrequencies**2) ** 2 * norm)
+</pre></div>
+</div>
+</div>
 </div>
 <p>We’ll pass our whitened and injected data to each of these transforms, which will process the entire batch at once, and plot the first sample.</p>
 <p>Note: the axes on each plot correspond to a bin index, not the actual time and frequency</p>
@@ -931,7 +939,7 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/c3aeab9f8925314c95d0f0297e275134293e22ff8df765482688661a7ab0cf9a.png" src="../_images/c3aeab9f8925314c95d0f0297e275134293e22ff8df765482688661a7ab0cf9a.png" />
+<img alt="../_images/26270ff53311635de5808b388adc411f8ab1a5da251c1b5521bc5a21b62b8442.png" src="../_images/26270ff53311635de5808b388adc411f8ab1a5da251c1b5521bc5a21b62b8442.png" />
 </div>
 </div>
 <div class="cell docutils container">
@@ -944,7 +952,7 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/437550d394d34bded71b7495e15c1ec4f26c064799acb678978035a96c8a60fd.png" src="../_images/437550d394d34bded71b7495e15c1ec4f26c064799acb678978035a96c8a60fd.png" />
+<img alt="../_images/8467ae2ac3aef159c9a9cee8625cb1526d371d08a6ecbb51cd7596be71b96a0d.png" src="../_images/8467ae2ac3aef159c9a9cee8625cb1526d371d08a6ecbb51cd7596be71b96a0d.png" />
 </div>
 </div>
 <div class="cell docutils container">
@@ -957,7 +965,7 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/c8cda7f3f5f0a9859028b6e7b259cfa868edb5b9ff10cd733137b254c8b63ffd.png" src="../_images/c8cda7f3f5f0a9859028b6e7b259cfa868edb5b9ff10cd733137b254c8b63ffd.png" />
+<img alt="../_images/5350342aebef24f5e61a628acd12228997d4dd71e67b1b87d01bf6495580fa8d.png" src="../_images/5350342aebef24f5e61a628acd12228997d4dd71e67b1b87d01bf6495580fa8d.png" />
 </div>
 </div>
 <p>The big benefit here is <em>speed</em>. We computed 2,000 Q-transforms in a fraction of a second. The downside is that we needed to use the same q value for each of them, but there are applications where that may not be a problem. For instance, BBH signals are typically better represented with lower q values.</p>
@@ -993,8 +1001,12 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/4494b8e6f1b077c388bf35b935a167577f4de1ad21e01822ae77288c031f210d.png" src="../_images/4494b8e6f1b077c388bf35b935a167577f4de1ad21e01822ae77288c031f210d.png" />
-<img alt="../_images/931f3def613ee38655bf7d08c55584c8ab9846fc4fc7ec56fa6cd0ede01fec6f.png" src="../_images/931f3def613ee38655bf7d08c55584c8ab9846fc4fc7ec56fa6cd0ede01fec6f.png" />
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/william.benoit/ML4GW/ml4gw-nbrun/ml4gw/transforms/qtransform.py:103: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  window = torch.tensor((1 - xfrequencies**2) ** 2 * norm)
+</pre></div>
+</div>
+<img alt="../_images/ec3e23bea4576566f852662c13cf948c78b921af3af3fb9116fc39534e736386.png" src="../_images/ec3e23bea4576566f852662c13cf948c78b921af3af3fb9116fc39534e736386.png" />
+<img alt="../_images/f9bb988aa10c220529d71a093b4bf205893f04b7dcb5ce0e23345a60c92fea15.png" src="../_images/f9bb988aa10c220529d71a093b4bf205893f04b7dcb5ce0e23345a60c92fea15.png" />
 </div>
 </div>
 <p>Another data representation that could be useful for longer signals is the <a class="reference external" href="https://github.com/ML4GW/ml4gw/blob/main/ml4gw/transforms/decimator.py"><code class="docutils literal notranslate"><span class="pre">Decimator</span></code></a> module, which down-samples a timeseries to different sampling rates according to a given schedule. This way, the low-frequency inspiral of the signal can be compressed, while the high-frequency merger and ringdown can have full fidelity.</p>
@@ -1039,8 +1051,8 @@ Whitened kernel shape: torch.Size([2000, 2, 3072])
 Decimated shape: torch.Size([2000, 2, 1408])
 </pre></div>
 </div>
-<img alt="../_images/26f0816e552d9174560843118fad658b75f70b2620dd39c92b9f78362a58ef97.png" src="../_images/26f0816e552d9174560843118fad658b75f70b2620dd39c92b9f78362a58ef97.png" />
-<img alt="../_images/4c3b38b8a936f37a82f79964c293d22d0d7425b3c6a871c8c2abd7837df86a7f.png" src="../_images/4c3b38b8a936f37a82f79964c293d22d0d7425b3c6a871c8c2abd7837df86a7f.png" />
+<img alt="../_images/20712684facd7ad337318cc12bf7e6c7dd0eacfafef8afba095d1674f1c3e533.png" src="../_images/20712684facd7ad337318cc12bf7e6c7dd0eacfafef8afba095d1674f1c3e533.png" />
+<img alt="../_images/5debdfdd5740092360eb8d03051e11530bb99442a8cb7694a9137849d6906992.png" src="../_images/5debdfdd5740092360eb8d03051e11530bb99442a8cb7694a9137849d6906992.png" />
 </div>
 </div>
 </section>
@@ -1070,7 +1082,7 @@ Decimated shape: torch.Size([2000, 2, 1408])
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>tensor([[0.3792]], device='cuda:0')
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>tensor([[0.3839]], device='cuda:0')
 </pre></div>
 </div>
 </div>
@@ -1078,7 +1090,7 @@ Decimated shape: torch.Size([2000, 2, 1408])
 </section>
 <section id="example-training-setup">
 <h2>Example training setup<a class="headerlink" href="#example-training-setup" title="Link to this heading"></a></h2>
-<p>We’ll now go through an example of putting many of these pieces together into a single model, implemented using th <a class="reference external" href="https://lightning.ai/docs/pytorch/stable/">PyTorch Lightning</a> framework.</p>
+<p>We’ll now go through an example of putting many of these pieces together into a single model, implemented using the <a class="reference external" href="https://lightning.ai/docs/pytorch/stable/">PyTorch Lightning</a> framework.</p>
 <p>Begin by clearing the GPU:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1118,9 +1130,9 @@ Decimated shape: torch.Size([2000, 2, 1408])
         <span class="n">metric</span><span class="p">:</span> <span class="n">torchmetrics</span><span class="o">.</span><span class="n">Metric</span><span class="p">,</span>
         <span class="n">ifos</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"H1"</span><span class="p">,</span> <span class="s2">"L1"</span><span class="p">],</span>
         <span class="n">kernel_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span><span class="p">,</span>
-        <span class="c1"># PSD/whitening args</span>
+        <span class="c1"># ASD/whitening args</span>
         <span class="n">fduration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
-        <span class="n">psd_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span>
+        <span class="n">asd_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span>
         <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2048</span><span class="p">,</span>
         <span class="n">fftlength</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
         <span class="n">highpass</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">32</span><span class="p">,</span>
@@ -1193,7 +1205,7 @@ Decimated shape: torch.Size([2000, 2, 1408])
         <span class="c1"># Note the different usage of window_size from earlier</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">kernel_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">kernel_length</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">window_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel_size</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">fduration</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">psd_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">psd_length</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">asd_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">asd_length</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">nn</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
@@ -1269,20 +1281,20 @@ Decimated shape: torch.Size([2000, 2, 1408])
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">rescale_snrs</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">responses</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">psd</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">responses</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">asd</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
         <span class="c1"># make sure everything has the same number of frequency bins</span>
         <span class="n">num_freqs</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">responses</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
-        <span class="k">if</span> <span class="n">psd</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">!=</span> <span class="n">num_freqs</span><span class="p">:</span>
-            <span class="n">psd</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span>
-                <span class="n">psd</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">num_freqs</span><span class="p">,),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"linear"</span>
+        <span class="k">if</span> <span class="n">asd</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">!=</span> <span class="n">num_freqs</span><span class="p">:</span>
+            <span class="n">asd</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span>
+                <span class="n">asd</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">num_freqs</span><span class="p">,),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"linear"</span>
             <span class="p">)</span>
         <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
         <span class="n">target_snrs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">snr</span><span class="o">.</span><span class="n">sample</span><span class="p">((</span><span class="n">N</span><span class="p">,))</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">responses</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">gw</span><span class="o">.</span><span class="n">reweight_snrs</span><span class="p">(</span>
             <span class="n">responses</span><span class="o">=</span><span class="n">responses</span><span class="o">.</span><span class="n">double</span><span class="p">(),</span>
             <span class="n">target_snrs</span><span class="o">=</span><span class="n">target_snrs</span><span class="p">,</span>
-            <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">,</span>
+            <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span>
             <span class="n">sample_rate</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">hparams</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">,</span>
             <span class="n">highpass</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">hparams</span><span class="o">.</span><span class="n">highpass</span><span class="p">,</span>
         <span class="p">)</span>
@@ -1298,12 +1310,12 @@ Decimated shape: torch.Size([2000, 2, 1408])
 
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">augment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
-        <span class="c1"># break off "background" from target kernel and compute its PSD</span>
+        <span class="c1"># break off "background" from target kernel and compute its ASD</span>
         <span class="c1"># (in double precision since our scale is so small)</span>
         <span class="n">background</span><span class="p">,</span> <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">split</span><span class="p">(</span>
-            <span class="n">X</span><span class="p">,</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">psd_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">window_size</span><span class="p">],</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
+            <span class="n">X</span><span class="p">,</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">asd_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">window_size</span><span class="p">],</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
         <span class="p">)</span>
-        <span class="n">psd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">spectral_density</span><span class="p">(</span><span class="n">background</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
+        <span class="n">asd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">spectral_density</span><span class="p">(</span><span class="n">background</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
 
         <span class="c1"># Generate at most batch_size signals from our parameter distributions</span>
         <span class="c1"># Keep a mask that indicates which rows to inject in</span>
@@ -1318,13 +1330,13 @@ Decimated shape: torch.Size([2000, 2, 1408])
         <span class="c1"># sample sky parameters and project to responses, then</span>
         <span class="c1"># rescale the response according to a randomly sampled SNR</span>
         <span class="n">responses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">project_waveforms</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span> <span class="n">hp</span><span class="p">)</span>
-        <span class="n">responses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rescale_snrs</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">psd</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span>
+        <span class="n">responses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rescale_snrs</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">asd</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span>
 
         <span class="c1"># randomly slice out a window of the waveform, add it</span>
         <span class="c1"># to our background, then whiten everything</span>
         <span class="n">responses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_waveforms</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
         <span class="n">X</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">+=</span> <span class="n">responses</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>
-        <span class="n">X</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">whitener</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">psd</span><span class="p">)</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">whitener</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">asd</span><span class="p">)</span>
 
         <span class="c1"># create labels, marking 1s where we injected</span>
         <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">X</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
@@ -1373,7 +1385,7 @@ Decimated shape: torch.Size([2000, 2, 1408])
         <span class="c1"># sample batches to pass to our NN from the chunks loaded from disk</span>
         <span class="k">return</span> <span class="n">ChunkedTimeSeriesDataset</span><span class="p">(</span>
             <span class="n">dataset</span><span class="p">,</span>
-            <span class="n">kernel_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">window_size</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">psd_size</span><span class="p">,</span>
+            <span class="n">kernel_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">window_size</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">asd_size</span><span class="p">,</span>
             <span class="n">batch_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">hparams</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span>
             <span class="n">batches_per_chunk</span><span class="o">=</span><span class="n">batches_per_chunk</span><span class="p">,</span>
             <span class="n">coincident</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
@@ -1432,16 +1444,35 @@ Decimated shape: torch.Size([2000, 2, 1408])
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Trainer will use only 1 of 2 GPUs because it is running inside an interactive / notebook environment. You may try to set `Trainer(devices=2)` but please note that multi-GPU inside interactive / notebook environments is considered experimental and unstable. Your mileage may vary.
-Using 16bit Automatic Mixed Precision (AMP)
-💡 Tip: For seamless cloud uploads and versioning, try installing [litmodels](https://pypi.org/project/litmodels/) to enable LitModelCheckpoint, which syncs automatically with the Lightning model registry.
-GPU available: True (cuda), used: True
-TPU available: False, using: 0 TPU cores
-The following callbacks returned in `LightningModule.configure_callbacks` will override existing callbacks passed to Trainer: ModelCheckpoint
-You are using a CUDA device ('NVIDIA A30') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
-LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0,1]
-Loading `train_dataloader` to estimate number of stepping batches.
-/home/william.benoit/GWPAW_2025_Tutorials/.venv/lib64/python3.11/site-packages/lightning/pytorch/utilities/model_summary/model_summary.py:242: Precision 16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Using 16bit Automatic Mixed Precision (AMP)
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>GPU available: True (cuda), used: True
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>TPU available: False, using: 0 TPU cores
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>💡 Tip: For seamless cloud uploads and versioning, try installing [litmodels](https://pypi.org/project/litmodels/) to enable LitModelCheckpoint, which syncs automatically with the Lightning model registry.
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>The following callbacks returned in `LightningModule.configure_callbacks` will override existing callbacks passed to Trainer: ModelCheckpoint
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>You are using a CUDA device ('NVIDIA A30') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Loading `train_dataloader` to estimate number of stepping batches.
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/william.benoit/ML4GW/ml4gw-nbrun/.venv/lib64/python3.12/site-packages/lightning/pytorch/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+/home/william.benoit/ML4GW/ml4gw-nbrun/.venv/lib64/python3.12/site-packages/lightning/pytorch/utilities/model_summary/model_summary.py:242: Precision 16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
 </pre></div>
 </div>
 <div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
@@ -1459,14 +1490,18 @@ Loading `train_dataloader` to estimate number of stepping batches.
 </div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold">Trainable params</span>: 232 K                                                                                            
 <span style="font-weight: bold">Non-trainable params</span>: 0                                                                                            
 <span style="font-weight: bold">Total params</span>: 232 K                                                                                                
-<span style="font-weight: bold">Total estimated model params size (MB)</span>: 0                                                                          
+<span style="font-weight: bold">Total estimated model params size (MB)</span>: 0.929                                                                      
 <span style="font-weight: bold">Modules in train mode</span>: 45                                                                                          
 <span style="font-weight: bold">Modules in eval mode</span>: 0                                                                                            
 <span style="font-weight: bold">Total FLOPs</span>: 0                                                                                                     
 </pre>
-</div><script type="application/vnd.jupyter.widget-view+json">{"model_id": "ff0480f3a6864bdcb209a43c4c69d623", "version_major": 2, "version_minor": 0}</script><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">/home/william.benoit/GWPAW_2025_Tutorials/.venv/lib64/python3.11/site-packages/lightning/pytorch/trainer/connectors
-/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider 
-increasing the value of the `num_workers` argument` to `num_workers=95` in the `DataLoader` to improve performance.
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">/home/william.benoit/ML4GW/ml4gw-nbrun/.venv/lib64/python3.12/site-packages/rich/live.py:260: UserWarning: install 
+"ipywidgets" for Jupyter support
+  warnings.warn('install "ipywidgets" for Jupyter support')
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">/home/william.benoit/ML4GW/ml4gw-nbrun/.venv/lib64/python3.12/site-packages/lightning/pytorch/trainer/connectors/da
+ta_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing
+the value of the `num_workers` argument` to `num_workers=95` in the `DataLoader` to improve performance.
 </pre>
 </div><div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>`Trainer.fit` stopped: `max_epochs=20` reached.
 </pre></div>
@@ -1511,7 +1546,7 @@ increasing the value of the `num_workers` argument` to `num_workers=95` in the `
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/e0b7fbe58e1e5abbe91228f285c2167fef81297ac6018a62173899f044373ee1.png" src="../_images/e0b7fbe58e1e5abbe91228f285c2167fef81297ac6018a62173899f044373ee1.png" />
+<img alt="../_images/40551fcec1af4752223bb3541510fe8b9cc2eca0cd2a173e68ba7e73894590e7.png" src="../_images/40551fcec1af4752223bb3541510fe8b9cc2eca0cd2a173e68ba7e73894590e7.png" />
 </div>
 </div>
 <p>As we’d hope, the training loss decreases and the validation AUROC approaches 1.</p>
@@ -1596,25 +1631,25 @@ increasing the value of the `num_workers` argument` to `num_workers=95` in the `
 <span class="n">end_time</span> <span class="o">=</span> <span class="n">trigger_time</span> <span class="o">+</span> <span class="n">post_trigger_duration</span>
 <span class="n">start_time</span> <span class="o">=</span> <span class="n">end_time</span> <span class="o">-</span> <span class="n">duration</span>
 
-<span class="n">psd_duration</span> <span class="o">=</span> <span class="mi">64</span>
-<span class="n">psd_start_time</span> <span class="o">=</span> <span class="n">start_time</span> <span class="o">-</span> <span class="n">psd_duration</span>
-<span class="n">psd_end_time</span> <span class="o">=</span> <span class="n">start_time</span>
+<span class="n">asd_duration</span> <span class="o">=</span> <span class="mi">64</span>
+<span class="n">asd_start_time</span> <span class="o">=</span> <span class="n">start_time</span> <span class="o">-</span> <span class="n">asd_duration</span>
+<span class="n">asd_end_time</span> <span class="o">=</span> <span class="n">start_time</span>
 
 <span class="n">data_ts</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">psd_data_ts</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">asd_data_ts</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">det</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"H1"</span><span class="p">,</span> <span class="s2">"L1"</span><span class="p">]:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloading analysis data for ifo </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">det</span><span class="p">))</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">fetch_open_data</span><span class="p">(</span><span class="n">det</span><span class="p">,</span> <span class="n">start_time</span><span class="p">,</span> <span class="n">end_time</span><span class="p">)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">)</span>
     <span class="n">data_ts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-        <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">copy</span><span class="p">()))</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloading psd data for ifo </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">det</span><span class="p">))</span>
-    <span class="n">psd_data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">fetch_open_data</span><span class="p">(</span><span class="n">det</span><span class="p">,</span> <span class="n">psd_start_time</span><span class="p">,</span> <span class="n">psd_end_time</span><span class="p">)</span>
-    <span class="n">psd_data</span> <span class="o">=</span> <span class="n">psd_data</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">)</span>
-    <span class="n">psd_data_ts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-        <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">psd_data</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">copy</span><span class="p">()))</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span><span class="o">.</span><span class="n">float</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloading asd data for ifo </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">det</span><span class="p">))</span>
+    <span class="n">asd_data</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">fetch_open_data</span><span class="p">(</span><span class="n">det</span><span class="p">,</span> <span class="n">asd_start_time</span><span class="p">,</span> <span class="n">asd_end_time</span><span class="p">)</span>
+    <span class="n">asd_data</span> <span class="o">=</span> <span class="n">asd_data</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">)</span>
+    <span class="n">asd_data_ts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">asd_data</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">copy</span><span class="p">()))</span>
 
-<span class="n">psd_data</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">psd_data_ts</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<span class="n">asd_data</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">asd_data_ts</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">data_ts</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1623,17 +1658,21 @@ increasing the value of the `num_workers` argument` to `num_workers=95` in the `
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Downloading analysis data for ifo H1
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Downloading psd data for ifo H1
-Downloading analysis data for ifo L1
-Downloading psd data for ifo L1
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Downloading asd data for ifo H1
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Downloading analysis data for ifo L1
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Downloading asd data for ifo L1
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">psd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">psd_data</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
-<span class="n">whitened_data</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">psd</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">asd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">asd_data</span><span class="o">.</span><span class="n">double</span><span class="p">())</span>
+<span class="n">whitened_data</span> <span class="o">=</span> <span class="n">whiten</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">asd</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1669,7 +1708,7 @@ Downloading psd data for ifo L1
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/75a26345db5472cbc34168034189e89791c51dec4f69cf8ace7e5d71a349dce3.png" src="../_images/75a26345db5472cbc34168034189e89791c51dec4f69cf8ace7e5d71a349dce3.png" />
+<img alt="../_images/102ec557e08fc8b332fba020bb27ecc5a93da1c90094c91d8194a74837aa5ecc.png" src="../_images/102ec557e08fc8b332fba020bb27ecc5a93da1c90094c91d8194a74837aa5ecc.png" />
 </div>
 </div>
 <p>Network output is consistently high the entire time that the signal is in the window of the network. Of course, we’d need to understand our background distribution to assign significance, but it’s a good sign to see this shape.</p>

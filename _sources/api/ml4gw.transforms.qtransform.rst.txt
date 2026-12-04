@@ -9,6 +9,5 @@ ml4gw.transforms.qtransform
    .. autosummary::
    
       QScan
-      QTile
       SingleQTransform
    

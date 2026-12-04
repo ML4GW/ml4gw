@@ -92,7 +92,7 @@
   <section id="spectral-density">
 <h1>Spectral Density<a class="headerlink" href="#spectral-density" title="Link to this heading"></a></h1>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""</span>
-<span class="sd">Compute the power spectral density and cross-spectral density of</span>
+<span class="sd">Compute the amplitude spectral density and cross-spectral density of</span>
 <span class="sd">batches of time-series data.</span>
 <span class="sd">"""</span>
 
@@ -112,8 +112,8 @@
 <span class="c1"># Example data with shape (batch_size, channels, length)</span>
 <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">duration</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
 
-<span class="c1"># Apply the spectral transform to compute the power spectral density of X</span>
-<span class="n">psd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="c1"># Apply the spectral transform to compute the amplitude spectral density of X</span>
+<span class="n">asd</span> <span class="o">=</span> <span class="n">spectral_density</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
 
 <span class="c1"># This module can also compute the cross-spectral density between two signals</span>
 <span class="n">Y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">duration</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>

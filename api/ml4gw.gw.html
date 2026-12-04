@@ -127,10 +127,10 @@ Specifically code from
 <tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.gw.compute_antenna_responses" title="ml4gw.gw.compute_antenna_responses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_antenna_responses</span></code></a>(theta, psi, phi, ...)</p></td>
 <td><p>Compute the antenna pattern factors of a batch of waveforms as a function of the sky parameters of their sources as well as the detector tensors of the interferometers whose response is being calculated.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.gw.compute_ifo_snr" title="ml4gw.gw.compute_ifo_snr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_ifo_snr</span></code></a>(responses, psd, sample_rate)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.gw.compute_ifo_snr" title="ml4gw.gw.compute_ifo_snr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_ifo_snr</span></code></a>(responses, asd, sample_rate)</p></td>
 <td><p>Compute the SNRs of a batch of interferometer responses</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.gw.compute_network_snr" title="ml4gw.gw.compute_network_snr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_network_snr</span></code></a>(responses, psd, sample_rate)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.gw.compute_network_snr" title="ml4gw.gw.compute_network_snr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_network_snr</span></code></a>(responses, asd, sample_rate)</p></td>
 <td><p>Compute the total SNR from a gravitational waveform from a network of interferometers.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.gw.compute_observed_strain" title="ml4gw.gw.compute_observed_strain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_observed_strain</span></code></a>(dec, psi, phi, ...)</p></td>
@@ -148,7 +148,7 @@ Specifically code from
 <tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.gw.plus" title="ml4gw.gw.plus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plus</span></code></a>(m, n)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.gw.reweight_snrs" title="ml4gw.gw.reweight_snrs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reweight_snrs</span></code></a>(responses, target_snrs, psd, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.gw.reweight_snrs" title="ml4gw.gw.reweight_snrs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reweight_snrs</span></code></a>(responses, target_snrs, asd, ...)</p></td>
 <td><p>Scale interferometer responses such that they have a desired SNR</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.gw.shift_responses" title="ml4gw.gw.shift_responses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shift_responses</span></code></a>(responses, theta, phi, ...)</p></td>
@@ -161,12 +161,12 @@ Specifically code from
 <span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">breathing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.breathing" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'*batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
-<li><p><strong>n</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
+<li><p><strong>m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
+<li><p><strong>n</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -214,11 +214,11 @@ the waveforms, for each interferometer.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.gw.compute_ifo_snr">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">compute_ifo_snr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.compute_ifo_snr" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">compute_ifo_snr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.compute_ifo_snr" title="Link to this definition"></a></dt>
 <dd><p>Compute the SNRs of a batch of interferometer responses</p>
 <p>Compute the signal to noise ratio (SNR) of individual
 interferometer responses to gravitational waveforms with
-respect to a background PSD for each interferometer. The
+respect to a background ASD for each interferometer. The
 SNR of the <span class="math notranslate nohighlight">\(i\)</span> th waveform at the <span class="math notranslate nohighlight">\(j\)</span> th interferometer
 is computed as:</p>
 <div class="math notranslate nohighlight">
@@ -232,30 +232,31 @@ denoted by <code class="docutils literal notranslate"><span class="pre">lowpass<
 dictated by <code class="docutils literal notranslate"><span class="pre">sample_rate</span></code>; <span class="math notranslate nohighlight">\(\tilde{h}_{ij}\)</span> and <span class="math notranslate nohighlight">\(\tilde{h}_{ij}^*\)</span>
 indicate the fourier transform of the <span class="math notranslate nohighlight">\(i\)</span> th waveform at
 the <span class="math notranslate nohighlight">\(j\)</span> th inteferometer and its complex conjugate, respectively;
-and <span class="math notranslate nohighlight">\(S_n^{(j)}\)</span> is the backround PSD at the <span class="math notranslate nohighlight">\(j\)</span> th interferometer.</p>
+and <span class="math notranslate nohighlight">\(S_n^{(j)}\)</span> is the background PSD at the <span class="math notranslate nohighlight">\(j\)</span> th interferometer,
+which is the square of <code class="docutils literal notranslate"><span class="pre">asd</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>responses</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">num_ifos</span> <span class="pre">time']</span></code></span>) -- A batch of interferometer responses to a batch of
 raw gravitational waveforms</p></li>
-<li><p><strong>psd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'num_ifos</span> <span class="pre">frequency']</span></code></span>) -- The one-sided power spectral density of the background
+<li><p><strong>asd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span>) -- The one-sided amplitude spectral density of the background
 noise at each interferometer to which a response
 in <code class="docutils literal notranslate"><span class="pre">responses</span></code> has been calculated. If 2D, each row of
-<code class="docutils literal notranslate"><span class="pre">psd</span></code> will be assumed to be the background PSD for each
+<code class="docutils literal notranslate"><span class="pre">asd</span></code> will be assumed to be the background ASD for each
 channel of _every_ batch element in <code class="docutils literal notranslate"><span class="pre">responses</span></code>. If 3D,
-this should contain a background PSD for each channel
+this should contain a background ASD for each channel
 of each element in <code class="docutils literal notranslate"><span class="pre">responses</span></code>, and therefore the first
-two dimensions of <code class="docutils literal notranslate"><span class="pre">psd</span></code> and <code class="docutils literal notranslate"><span class="pre">responses</span></code> should match.</p></li>
+two dimensions of <code class="docutils literal notranslate"><span class="pre">asd</span></code> and <code class="docutils literal notranslate"><span class="pre">responses</span></code> should match.</p></li>
 <li><p><strong>sample_rate</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The frequency at which the waveform responses timeseries
 have been sampled. Upon fourier transforming, should
-match the frequency resolution of the provided PSDs.</p></li>
-<li><p><strong>highpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The minimum frequency above which to compute the SNR.
+match the frequency resolution of the provided ASDs.</p></li>
+<li><p><strong>highpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">shape[-1]//2+1}']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The minimum frequency above which to compute the SNR.
 If a tensor is provided, it will be assumed to be a
 pre-computed mask used to 0-out low frequency components.
 If a float, it will be used to compute such a mask. If
 left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, all frequencies up to <code class="docutils literal notranslate"><span class="pre">lowpass</span></code>
 will contribute to the SNR calculation.</p></li>
-<li><p><strong>lowpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The maximum frequency below which to compute the SNR.
+<li><p><strong>lowpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">shape[-1]//2+1}']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The maximum frequency below which to compute the SNR.
 If a tensor is provided, it will be assumed to be a
 pre-computed mask used to 0-out high frequency components.
 If a float, it will be used to compute such a mask. If
@@ -274,7 +275,7 @@ the Nyquist freqyency will contribute to the SNR calculation.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.gw.compute_network_snr">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">compute_network_snr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.compute_network_snr" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">compute_network_snr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.compute_network_snr" title="Link to this definition"></a></dt>
 <dd><p>Compute the total SNR from a gravitational waveform
 from a network of interferometers. The total SNR for
 the <span class="math notranslate nohighlight">\(i\)</span> th waveform is computed as</p>
@@ -288,30 +289,29 @@ the total number of interferometers.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>responses</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">num_ifos</span> <span class="pre">time']</span></code></span>) -- A batch of interferometer responses to a batch of
 raw gravitational waveforms</p></li>
-<li><p><strong>backgrounds</strong> -- The one-sided power spectral density of the background
+<li><p><strong>asd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span>) -- The one-sided amplitude spectral density of the background
 noise at each interferometer to which a response
 in <code class="docutils literal notranslate"><span class="pre">responses</span></code> has been calculated. If 2D, each row of
-<code class="docutils literal notranslate"><span class="pre">psd</span></code> will be assumed to be the background PSD for each
+<code class="docutils literal notranslate"><span class="pre">asd</span></code> will be assumed to be the background ASD for each
 channel of <strong>every</strong> batch element in <code class="docutils literal notranslate"><span class="pre">responses</span></code>. If 3D,
-this should contain a background PSD for each channel
+this should contain a background ASD for each channel
 of each element in <code class="docutils literal notranslate"><span class="pre">responses</span></code>, and therefore the first
-two dimensions of <code class="docutils literal notranslate"><span class="pre">psd</span></code> and <code class="docutils literal notranslate"><span class="pre">responses</span></code> should match.</p></li>
+two dimensions of <code class="docutils literal notranslate"><span class="pre">asd</span></code> and <code class="docutils literal notranslate"><span class="pre">responses</span></code> should match.</p></li>
 <li><p><strong>sample_rate</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The frequency at which the waveform responses timeseries
 have been sampled. Upon fourier transforming, should
-match the frequency resolution of the provided PSDs.</p></li>
-<li><p><strong>highpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The minimum frequency above which to compute the SNR.
+match the frequency resolution of the provided ASDs.</p></li>
+<li><p><strong>highpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">shape[-1]//2+1}']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The minimum frequency above which to compute the SNR.
 If a tensor is provided, it will be assumed to be a
 pre-computed mask used to 0-out low frequency components.
 If a float, it will be used to compute such a mask. If
 left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, all frequencies up to <code class="docutils literal notranslate"><span class="pre">sample_rate</span> <span class="pre">/</span> <span class="pre">2</span></code>
 will contribute to the SNR calculation.</p></li>
-<li><p><strong>lowpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The maximum frequency below which to compute the SNR.
+<li><p><strong>lowpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">shape[-1]//2+1}']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The maximum frequency below which to compute the SNR.
 If a tensor is provided, it will be assumed to be a
 pre-computed mask used to 0-out high frequency components.
 If a float, it will be used to compute such a mask. If
 left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, all frequencies from <code class="docutils literal notranslate"><span class="pre">highpass</span></code> up to
 the Nyquist freqyency will contribute to the SNR calculation.</p></li>
-<li><p><strong>psd</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'num_ifos frequency'</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -373,12 +373,12 @@ interferometer for each waveform.</p>
 <span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">cross</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.cross" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'*batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
-<li><p><strong>n</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
+<li><p><strong>m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
+<li><p><strong>n</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -410,12 +410,12 @@ A concatenation of the vertices of each interferometer</p>
 <dd><p>Compute the outer product of two batches of vectors</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'*batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>x</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
-<li><p><strong>y</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
+<li><p><strong>x</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
+<li><p><strong>y</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -426,12 +426,12 @@ A concatenation of the vertices of each interferometer</p>
 <span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">plus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.plus" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'*batch</span> <span class="pre">space</span> <span class="pre">space']</span></code></span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
-<li><p><strong>n</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch space'</em><em>]</em>)</p></li>
+<li><p><strong>m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
+<li><p><strong>n</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'*batch space'</em><em>]</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -439,7 +439,7 @@ A concatenation of the vertices of each interferometer</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ml4gw.gw.reweight_snrs">
-<span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">reweight_snrs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_snrs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.reweight_snrs" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">ml4gw.gw.</span></span><span class="sig-name descname"><span class="pre">reweight_snrs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_snrs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.gw.reweight_snrs" title="Link to this definition"></a></dt>
 <dd><p>Scale interferometer responses such that they have a desired SNR</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -448,24 +448,24 @@ A concatenation of the vertices of each interferometer</p>
 raw gravitational waveforms</p></li>
 <li><p><strong>target_snrs</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code></span>) -- Either a tensor of desired SNRs for each waveform,
 or a single SNR to which all waveforms should be scaled.</p></li>
-<li><p><strong>psd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'num_ifos</span> <span class="pre">frequency']</span></code></span>) -- The one-sided power spectral density of the background
+<li><p><strong>asd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'#batch</span> <span class="pre">#channel</span> <span class="pre">frequency']</span></code></span>) -- The one-sided amplitude spectral density of the background
 noise at each interferometer to which a response
 in <code class="docutils literal notranslate"><span class="pre">responses</span></code> has been calculated. If 2D, each row of
-<code class="docutils literal notranslate"><span class="pre">psd</span></code> will be assumed to be the background PSD for each
+<code class="docutils literal notranslate"><span class="pre">asd</span></code> will be assumed to be the background ASD for each
 channel of <strong>every</strong> batch element in <code class="docutils literal notranslate"><span class="pre">responses</span></code>. If 3D,
-this should contain a background PSD for each channel
+this should contain a background ASD for each channel
 of each element in <code class="docutils literal notranslate"><span class="pre">responses</span></code>, and therefore the first
-two dimensions of <code class="docutils literal notranslate"><span class="pre">psd</span></code> and <code class="docutils literal notranslate"><span class="pre">responses</span></code> should match.</p></li>
+two dimensions of <code class="docutils literal notranslate"><span class="pre">asd</span></code> and <code class="docutils literal notranslate"><span class="pre">responses</span></code> should match.</p></li>
 <li><p><strong>sample_rate</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The frequency at which the waveform responses timeseries
 have been sampled. Upon fourier transforming, should
-match the frequency resolution of the provided PSDs.</p></li>
-<li><p><strong>highpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The minimum frequency above which to compute the SNR.
+match the frequency resolution of the provided ASDs.</p></li>
+<li><p><strong>highpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">shape[-1]//2+1}']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The minimum frequency above which to compute the SNR.
 If a tensor is provided, it will be assumed to be a
 pre-computed mask used to 0-out low frequency components.
 If a float, it will be used to compute such a mask. If
 left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, all frequencies up to <code class="docutils literal notranslate"><span class="pre">sample_rate</span> <span class="pre">/</span> <span class="pre">2</span></code>
 will contribute to the SNR calculation.</p></li>
-<li><p><strong>lowpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The maximum frequency below which to compute the SNR.
+<li><p><strong>lowpass</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">shape[-1]//2+1}']</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The maximum frequency below which to compute the SNR.
 If a tensor is provided, it will be assumed to be a
 pre-computed mask used to 0-out high frequency components.
 If a float, it will be used to compute such a mask. If

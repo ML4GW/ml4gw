@@ -208,7 +208,7 @@ approximant will be ignored.</p>
 </p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{N}</span> <span class="pre">samples']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{N}</span> <span class="pre">samples']</span></code>]</span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">time']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">time']</span></code>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -221,7 +221,7 @@ frequency-domain approximant.</p>
 <p>Based on <a class="reference external" href="https://git.ligo.org/lscsoft/lalsuite/-/blob/master/lalsimulation/python/lalsimulation/gwsignal/core/waveform_conditioning.py?ref_type=heads#L248">https://git.ligo.org/lscsoft/lalsuite/-/blob/master/lalsimulation/python/lalsimulation/gwsignal/core/waveform_conditioning.py?ref_type=heads#L248</a></p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>**parameters</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code>]</span>) -- <p>Dictionary of parameters for waveform generation where key is
+<dd class="field-odd"><p><strong>**parameters</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code></span>) -- <p>Dictionary of parameters for waveform generation where key is
 the parameter name and value is a tensor of parameters.
 It is required that <code class="docutils literal notranslate"><span class="pre">parameters</span></code> contains <code class="docutils literal notranslate"><span class="pre">mass_1</span></code>, <code class="docutils literal notranslate"><span class="pre">mass_2</span></code>,
 <code class="docutils literal notranslate"><span class="pre">s1z</span></code>, and <code class="docutils literal notranslate"><span class="pre">s2z</span></code> keys, which are used for determining
@@ -237,7 +237,7 @@ approximant will be ignored.</p>
 </p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{N}</span> <span class="pre">samples']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'{N}</span> <span class="pre">samples']</span></code>]</span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Complex[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Complex[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -248,7 +248,7 @@ approximant will be ignored.</p>
 <dd><p>Get the frequencies from 0 to nyquist for corresponding df</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>df</strong> (<em>float</em>)</p>
+<dd class="field-odd"><p><strong>df</strong> (<em>float</em><em> | </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>''</em><em>]</em>)</p>
 </dd>
 </dl>
 </dd></dl>

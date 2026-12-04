@@ -128,15 +128,15 @@
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""</span>
 <span class="sd">Compute the signal-to-noise ratio (SNR) of a batch of waveforms</span>
-<span class="sd">relative to a given noise power spectral density (PSD).</span>
+<span class="sd">relative to a given noise amplitude spectral density (ASD).</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ml4gw.gw</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_network_snr</span>
 
 <span class="c1"># Assume `waveforms` is a batch of waveforms with shape</span>
 <span class="c1"># (num_waveforms, num_detectors, num_samples) and</span>
-<span class="c1"># `psd` is a batch of power spectral densities. See the</span>
-<span class="c1"># docstring for details on the allowed PSD shapes.</span>
+<span class="c1"># `asd` is a batch of amplitude spectral densities. See the</span>
+<span class="c1"># docstring for details on the allowed ASD shapes.</span>
 
 <span class="c1"># Highpass determines the minimum frequency for the SNR calculation.</span>
 <span class="n">highpass</span> <span class="o">=</span> <span class="mi">20</span>
@@ -146,7 +146,7 @@
 
 <span class="n">snr</span> <span class="o">=</span> <span class="n">compute_network_snr</span><span class="p">(</span>
    <span class="n">responses</span><span class="o">=</span><span class="n">waveforms</span><span class="p">,</span>
-   <span class="n">psd</span><span class="o">=</span><span class="n">psd</span><span class="p">,</span>
+   <span class="n">asd</span><span class="o">=</span><span class="n">asd</span><span class="p">,</span>
    <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
    <span class="n">highpass</span><span class="o">=</span><span class="n">highpass</span><span class="p">,</span>
 <span class="p">)</span>

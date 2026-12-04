@@ -126,7 +126,7 @@ either be <code class="docutils literal notranslate"><span class="pre">None</spa
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>X</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor from which to sample kernels</p></li>
+<li><p><strong>X</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor from which to sample kernels</p></li>
 <li><p><strong>kernel_size</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) -- The size of the kernels to sample</p></li>
 <li><p><strong>N</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The number of kernels to sample. Can be left as
 <code class="docutils literal notranslate"><span class="pre">None</span></code> if <code class="docutils literal notranslate"><span class="pre">X</span></code> is 3D, otherwise must be specified</p></li>
@@ -154,7 +154,7 @@ element in the output will contain coincident data. If
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">{kernel_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">{kernel_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">{kernel_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">{kernel_size}']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Int64[Tensor,</span> <span class="pre">'batch']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Int64[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel']</span></code>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A batch of sampled kernels. If <code class="docutils literal notranslate"><span class="pre">X</span></code> is 1D, this will have
@@ -179,7 +179,7 @@ one more dimension than <code class="docutils literal notranslate"><span class="
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor to slice kernels from</p></li>
+<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span>) -- The timeseries tensor to slice kernels from</p></li>
 <li><p><strong>idx</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">']</span></code></span>) -- The indices in <code class="docutils literal notranslate"><span class="pre">x</span></code> of the first sample of each
 kernel. If <code class="docutils literal notranslate"><span class="pre">x</span></code> is 1D, <code class="docutils literal notranslate"><span class="pre">idx</span></code> must be 1D as well.
 If <code class="docutils literal notranslate"><span class="pre">x</span></code> is 2D and <code class="docutils literal notranslate"><span class="pre">idx</span></code> is 1D, <code class="docutils literal notranslate"><span class="pre">idx</span></code> is assumed
@@ -198,7 +198,7 @@ coincidentally among the channels.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">{kernel_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Shaped[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">{kernel_size}']</span></code></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A tensor of shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">kernel_size)</span></code> if <code class="docutils literal notranslate"><span class="pre">x</span></code> is
@@ -228,7 +228,7 @@ windows</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">{window_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">channel</span> <span class="pre">{window_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">batch</span> <span class="pre">channel</span> <span class="pre">{window_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">{window_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">channel</span> <span class="pre">{window_size}']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'window</span> <span class="pre">batch</span> <span class="pre">channel</span> <span class="pre">{window_size}']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><p>A tensor of shape
@@ -242,6 +242,15 @@ unfolded tensor</p>
 </p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The returned tensor is a strided view of the input, not a copy.
+When <code class="docutils literal notranslate"><span class="pre">stride</span> <span class="pre">&lt;</span> <span class="pre">window_size</span></code>, adjacent windows share overlapping
+memory. In-place operations on the result are unsafe in that case:
+elements in the overlap region will be written multiple times,
+producing incorrect values. Use out-of-place operations if the
+result needs to be modified.</p>
+</div>
 </dd></dl>
 
 </section>

@@ -68,7 +68,6 @@
 <li class="toctree-l3"><a class="reference internal" href="ml4gw.transforms.pearson.html">ml4gw.transforms.pearson</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ml4gw.transforms.qtransform</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#ml4gw.transforms.qtransform.QScan"><code class="docutils literal notranslate"><span class="pre">QScan</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ml4gw.transforms.qtransform.QTile"><code class="docutils literal notranslate"><span class="pre">QTile</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ml4gw.transforms.qtransform.SingleQTransform"><code class="docutils literal notranslate"><span class="pre">SingleQTransform</span></code></a></li>
 </ul>
 </li>
@@ -123,10 +122,7 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.transforms.qtransform.QScan" title="ml4gw.transforms.qtransform.QScan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QScan</span></code></a>(duration, sample_rate, spectrogram_shape)</p></td>
 <td><p>Calculate the Q-transform of a batch of multi-channel time series data for a range of Q values and return the interpolated Q-transform with the highest energy.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.transforms.qtransform.QTile" title="ml4gw.transforms.qtransform.QTile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QTile</span></code></a>(q, frequency, duration, sample_rate, ...)</p></td>
-<td><p>Compute the row of Q-tiles for a single Q value and a single frequency for a batch of multi-channel frequency series data.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ml4gw.transforms.qtransform.SingleQTransform" title="ml4gw.transforms.qtransform.SingleQTransform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SingleQTransform</span></code></a>(duration, sample_rate, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ml4gw.transforms.qtransform.SingleQTransform" title="ml4gw.transforms.qtransform.SingleQTransform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SingleQTransform</span></code></a>(duration, sample_rate, ...)</p></td>
 <td><p>Compute the Q-transform for a single Q value for a batch of multi-channel time series data.</p></td>
 </tr>
 </tbody>
@@ -174,7 +170,7 @@ than three-dimensional, axes will be added during Q-tile
 computation.</p></li>
 <li><p><strong>fsearch_range</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]</span>) -- The lower and upper frequency values within which to search
 for the maximum energy</p></li>
-<li><p><strong>norm</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) -- The method of interpolation used by each QTile</p></li>
+<li><p><strong>norm</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The method of interpolation used by each QTile</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -191,90 +187,6 @@ have one more dimension than the input</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]</span></p>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="ml4gw.transforms.qtransform.QTile">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ml4gw.transforms.qtransform.</span></span><span class="sig-name descname"><span class="pre">QTile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mismatch</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.transforms.qtransform.QTile" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
-<p>Compute the row of Q-tiles for a single Q value and a single
-frequency for a batch of multi-channel frequency series data.
-Should really be called <code class="docutils literal notranslate"><span class="pre">QRow</span></code>, but I want to match GWpy.
-Input data should have three dimensions or fewer.
-If fewer, dimensions will be added until the input is
-three-dimensional.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>q</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The Q value to use in computing the Q tile</p></li>
-<li><p><strong>frequency</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The frequency for which to compute the Q tile in Hz</p></li>
-<li><p><strong>duration</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The length of time in seconds that the input frequency
-series represents</p></li>
-<li><p><strong>sample_rate</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The sample rate of the original time series in Hz</p></li>
-<li><p><strong>mismatch</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) -- The maximum fractional mismatch between neighboring tiles</p></li>
-</ul>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="ml4gw.transforms.qtransform.QTile.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fseries</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.transforms.qtransform.QTile.forward" title="Link to this definition"></a></dt>
-<dd><p>Compute the transform for this row</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>fseries</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">frequency']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">frequency']</span></code></span>) -- Frequency series of data. Should correspond to data with
-the duration and sample rate used to initialize this object.
-Expected input shape is <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">C,</span> <span class="pre">F)</span></code>, where F is the number
-of samples, C is the number of channels, and B is the number
-of batches. If less than three-dimensional, axes will be
-added.</p></li>
-<li><p><strong>norm</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) -- The method of normalization. Options are &quot;median&quot;, &quot;mean&quot;, or
-<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'channel</span> <span class="pre">time']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span></p>
-</dd>
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The row of Q-tiles for the given Q and frequency. Output is
-three-dimensional: <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">C,</span> <span class="pre">T)</span></code></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ml4gw.transforms.qtransform.QTile.get_data_indices">
-<span class="sig-name descname"><span class="pre">get_data_indices</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.transforms.qtransform.QTile.get_data_indices" title="Link to this definition"></a></dt>
-<dd><p>Get the index array of relevant frequencies for this row</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Int[Tensor,</span> <span class="pre">'windowsize']</span></code></span></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ml4gw.transforms.qtransform.QTile.get_window">
-<span class="sig-name descname"><span class="pre">get_window</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.transforms.qtransform.QTile.get_window" title="Link to this definition"></a></dt>
-<dd><p>Generate the bi-square window for this row</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'windowsize']</span></code></span></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ml4gw.transforms.qtransform.QTile.ntiles">
-<span class="sig-name descname"><span class="pre">ntiles</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.transforms.qtransform.QTile.ntiles" title="Link to this definition"></a></dt>
-<dd><p>Number of tiles in this frequency row</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -329,7 +241,7 @@ for each <code class="docutils literal notranslate"><span class="pre">QTile</spa
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>X</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'time'</em><em>] </em><em>| </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'channel time'</em><em>] </em><em>| </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch channel time'</em><em>]</em>)</p></li>
-<li><p><strong>norm</strong> (<em>str</em>)</p></li>
+<li><p><strong>norm</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -348,7 +260,7 @@ used to initialize this object. Expected input shape is
 number of channels, and B is the number of batches. If less
 than three-dimensional, axes will be added during Q-tile
 computation.</p></li>
-<li><p><strong>norm</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) -- The method of normalization used by each QTile</p></li>
+<li><p><strong>norm</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) -- The method of normalization used by each QTile</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -385,7 +297,7 @@ energy value is sought.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>fsearch_range</strong> (<em>list</em><em>[</em><em>float</em><em>]</em>)</p></li>
+<li><p><strong>fsearch_range</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>None</em>)</p></li>
 <li><p><strong>dimension</strong> (<em>str</em>)</p></li>
 </ul>
 </dd>
@@ -397,7 +309,7 @@ energy value is sought.</p>
 <span class="sig-name descname"><span class="pre">interpolate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.transforms.qtransform.SingleQTransform.interpolate" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">channel</span> <span class="pre">time']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'*batch</span> <span class="pre">frequency</span> <span class="pre">time']</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>

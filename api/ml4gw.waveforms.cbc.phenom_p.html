@@ -169,11 +169,11 @@
 <span class="sig-name descname"><span class="pre">L2PNR</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.waveforms.cbc.phenom_p.IMRPhenomPv2.L2PNR" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'frequency</span> <span class="pre">batch']</span></code></span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>v</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
+<li><p><strong>v</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>] </em><em>| </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'frequency batch'</em><em>]</em>)</p></li>
 <li><p><strong>eta</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 </ul>
 </dd>
@@ -185,19 +185,19 @@
 <span class="sig-name descname"><span class="pre">PhenomPCoreTwistUp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fHz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hPhenom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chi1_l</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chi2_l</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chip</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angcoeffs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y2m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alphaoffset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilonoffset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.waveforms.cbc.phenom_p.IMRPhenomPv2.PhenomPCoreTwistUp" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code>]</span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Complex[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Complex[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code>]</span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>fHz</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'frequency'</em><em>]</em>)</p></li>
-<li><p><strong>hPhenom</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
+<li><p><strong>hPhenom</strong> (<em>Complex</em><em>[</em><em>Tensor</em><em>, </em><em>'batch frequency'</em><em>]</em>)</p></li>
 <li><p><strong>eta</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>chi1_l</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>chi2_l</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>chip</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>M</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>angcoeffs</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em><em>]</em>)</p></li>
-<li><p><strong>Y2m</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
+<li><p><strong>Y2m</strong> (<em>Complex</em><em>[</em><em>Tensor</em><em>, </em><em>'5 batch'</em><em>]</em>)</p></li>
 <li><p><strong>alphaoffset</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>epsilonoffset</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 </ul>
@@ -224,11 +224,11 @@ M: Total mass (Solar masses)</p>
 <span class="sig-name descname"><span class="pre">WignerdCoefficients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">SL</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Sp</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.waveforms.cbc.phenom_p.IMRPhenomPv2.WignerdCoefficients" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code>]</span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code>]</span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>v</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
+<li><p><strong>v</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'frequency batch'</em><em>]</em>)</p></li>
 <li><p><strong>SL</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>eta</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 <li><p><strong>Sp</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
@@ -304,11 +304,11 @@ M: Total mass (Solar masses)</p>
 <span class="sig-name descname"><span class="pre">get_Amp0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fM_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ml4gw.waveforms.cbc.phenom_p.IMRPhenomPv2.get_Amp0" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch']</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Float[Tensor,</span> <span class="pre">'batch</span> <span class="pre">frequency']</span></code></span></p>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>fM_s</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
+<li><p><strong>fM_s</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch frequency'</em><em>]</em>)</p></li>
 <li><p><strong>eta</strong> (<em>Float</em><em>[</em><em>Tensor</em><em>, </em><em>'batch'</em><em>]</em>)</p></li>
 </ul>
 </dd>

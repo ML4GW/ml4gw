@@ -23,16 +23,16 @@ Whitening
 
    X = torch.randn(10, 2, duration * sample_rate)
 
-   # Apply the whitening transform. Assume `psd` is the 
-   # power spectral density computed using, e.g., the 
+   # Apply the whitening transform. Assume `asd` is the 
+   # amplitude spectral density computed using, e.g., the 
    # `SpectralDensity` transform.
-   X_whitened = whitener(X, psd)
+   X_whitened = whitener(X, asd)
 
 Minimum-phase whitening
 -----------------------
 
 For online applications, a minimum-phase filter can whiten data without
-depending on future samples. The dynamic transform accepts a PSD at call time:
+depending on future samples. The dynamic transform accepts an ASD at call time:
 
 .. code-block:: python
 
@@ -43,9 +43,9 @@ depending on future samples. The dynamic transform accepts a PSD at call time:
       sample_rate=2048,
       highpass=20,
    )
-   X_whitened = whitener(X, psd)
+   X_whitened = whitener(X, asd)
 
-For a fixed background, fit one PSD per channel once and reuse the stored
+For a fixed background, fit one ASD per channel once and reuse the stored
 filter:
 
 .. code-block:: python
@@ -86,7 +86,7 @@ therefore should not be treated as sample-aligned.
 Pass ``crop=False`` to keep the input length and retain samples computed from
 zero-valued initial history. For consecutive chunks, prepend
 ``int(fduration * sample_rate)`` real historical samples before calling the
-transform. Directly supplied PSDs at physical strain scale should use double
+transform. Directly supplied ASDs at physical strain scale should use double
 precision to avoid underflow during filter construction. Both transforms
 return ``torch.float32`` outputs, matching the existing whitening transforms.
 The minimum-phase transforms do not subtract a mean over the complete input

@@ -1,0 +1,12 @@
+ml4gw.nn.streaming.layout
+=========================
+
+.. automodule:: ml4gw.nn.streaming.layout
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      StreamLayout
+   

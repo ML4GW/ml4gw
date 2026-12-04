@@ -10,5 +10,9 @@ ml4gw.nn.streaming
    :toctree:
    :recursive:
 
+   buffer
+   layout
    online_average
+   runner
    snapshotter
+   whitener

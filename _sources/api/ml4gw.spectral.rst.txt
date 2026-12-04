@@ -11,8 +11,8 @@ ml4gw.spectral
       fast_spectral_density
       median
       minimum_phase_whitening_filter
-      normalize_by_psd
+      normalize_by_asd
       spectral_density
-      truncate_inverse_power_spectrum
+      truncate_inverse_amplitude_spectrum
       whiten
    
