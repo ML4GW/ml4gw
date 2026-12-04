@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import torch
 from scipy import signal
+from typecheck import no_typecheck
 
 from ml4gw.spectral import (
     fast_spectral_density,
@@ -14,31 +15,31 @@ from ml4gw.spectral import (
 
 
 class TestMinimumPhaseWhiteningFilter:
-    def test_flat_psd_is_impulse(self):
-        psd = torch.ones(33, dtype=torch.float64)
-        kernel = minimum_phase_whitening_filter(psd)
+    def test_flat_asd_is_impulse(self):
+        asd = torch.ones(33, dtype=torch.float64)
+        kernel = minimum_phase_whitening_filter(asd)
 
         expected = torch.zeros(64, dtype=torch.float64)
         expected[0] = 1
         torch.testing.assert_close(kernel, expected, rtol=0, atol=1e-12)
 
     def test_response_has_inverse_asd_magnitude(self):
-        psd = torch.linspace(0.5, 4, 33, dtype=torch.float64).repeat(2, 1)
-        kernel = minimum_phase_whitening_filter(psd)
+        asd = torch.linspace(0.5, 4, 33, dtype=torch.float64).repeat(2, 1)
+        kernel = minimum_phase_whitening_filter(asd)
         response = torch.fft.rfft(kernel, dim=-1)
 
         torch.testing.assert_close(
-            response.abs(), psd.rsqrt(), rtol=1e-12, atol=1e-12
+            response.abs(), asd.reciprocal(), rtol=1e-12, atol=1e-12
         )
 
     def test_odd_length_response(self):
-        psd = torch.linspace(0.5, 4, 33, dtype=torch.float64)
-        kernel = minimum_phase_whitening_filter(psd, n_fft=65)
+        asd = torch.linspace(0.5, 4, 33, dtype=torch.float64)
+        kernel = minimum_phase_whitening_filter(asd, n_fft=65)
 
         assert kernel.size(-1) == 65
         torch.testing.assert_close(
             torch.fft.rfft(kernel).abs(),
-            psd.rsqrt(),
+            asd.reciprocal(),
             rtol=1e-12,
             atol=1e-12,
         )
@@ -53,9 +54,9 @@ class TestMinimumPhaseWhiteningFilter:
             / n_fft
         )
         expected = 1 - coefficient * torch.exp(-1j * omega)
-        psd = expected.abs().square().reciprocal()
+        asd = expected.abs().reciprocal()
 
-        kernel = minimum_phase_whitening_filter(psd)
+        kernel = minimum_phase_whitening_filter(asd)
 
         expected_kernel = torch.zeros(n_fft, dtype=torch.float64)
         expected_kernel[:2] = torch.tensor(
@@ -64,7 +65,7 @@ class TestMinimumPhaseWhiteningFilter:
         torch.testing.assert_close(kernel, expected_kernel, rtol=0, atol=3e-15)
 
     @pytest.mark.parametrize(
-        "psd",
+        "asd",
         [
             torch.tensor(1.0),
             torch.tensor([1.0]),
@@ -73,18 +74,18 @@ class TestMinimumPhaseWhiteningFilter:
             torch.tensor([1, 2]),
         ],
     )
-    def test_invalid_psd(self, psd):
-        with pytest.raises(ValueError):
-            minimum_phase_whitening_filter(psd)
+    def test_invalid_asd(self, asd):
+        with no_typecheck(), pytest.raises(ValueError):
+            minimum_phase_whitening_filter(asd)
 
     def test_inconsistent_fft_length(self):
-        with pytest.raises(ValueError, match="PSD length"):
+        with pytest.raises(ValueError, match="ASD length"):
             minimum_phase_whitening_filter(torch.ones(3), n_fft=8)
 
     def test_skip_value_validation(self):
-        psd = torch.tensor([1, 0, 2], dtype=torch.float64)
+        asd = torch.tensor([1, 0, 2], dtype=torch.float64)
 
-        kernel = minimum_phase_whitening_filter(psd, validate=False)
+        kernel = minimum_phase_whitening_filter(asd, validate=False)
 
         assert kernel.shape == (4,)
 
@@ -192,11 +193,11 @@ def test_fast_spectral_density(
     # that components higher than the first two are correct
     torch_result = torch_result[..., 2:]
     scipy_result = scipy_result[..., 2:]
-    compare_against_numpy(torch_result, scipy_result, num_bad=1)
+    compare_against_numpy(torch_result, np.sqrt(scipy_result), num_bad=1)
 
     # make sure we catch any calls with too many dimensions
     if ndim == 3:
-        with pytest.raises(ValueError) as exc_info:
+        with no_typecheck(), pytest.raises(ValueError) as exc_info:
             fsd(torch.Tensor(x[None]))
         assert str(exc_info.value).startswith("Can't compute spectral")
 
@@ -208,13 +209,13 @@ def y_ndim(request):
 
 def _shape_checks(ndim, y_ndim, x, y, f):
     # verify that time dimensions must match
-    with pytest.raises(ValueError) as exc_info:
+    with no_typecheck(), pytest.raises(ValueError) as exc_info:
         f(x, y=y[..., :-1])
     assert str(exc_info.value).startswith("Time dimensions")
 
     # verify that y can't have more dims than x
     if y_ndim == 0:
-        with pytest.raises(ValueError) as exc_info:
+        with no_typecheck(), pytest.raises(ValueError) as exc_info:
             f(x, y=y[None])
         assert str(exc_info.value).startswith("Can't compute")
 
@@ -225,14 +226,14 @@ def _shape_checks(ndim, y_ndim, x, y, f):
     # the same dimensionality, their shapes must
     # fully match
     if ndim > 1 and y_ndim == 0:
-        with pytest.raises(ValueError) as exc_info:
+        with no_typecheck(), pytest.raises(ValueError) as exc_info:
             f(x, y=y[:-1])
         assert str(exc_info.value).startswith("If x and y tensors")
 
     # verify for 3D x's that 2D y's must have the same batch
     # dimension, and that y cannot be 1D
     if ndim == 3 and y_ndim == 1:
-        with pytest.raises(ValueError) as exc_info:
+        with no_typecheck(), pytest.raises(ValueError) as exc_info:
             f(x, y=y[:-1])
         assert str(exc_info.value).startswith("If x is a 3D tensor")
 
@@ -403,11 +404,11 @@ def test_spectral_density(
         window=signal.windows.hann(nperseg, False),
         average=average,
     )
-    compare_against_numpy(torch_result, scipy_result, num_bad=1)
+    compare_against_numpy(torch_result, np.sqrt(scipy_result), num_bad=1)
 
     # make sure we catch any calls with too many dimensions
     if ndim == 3:
-        with pytest.raises(ValueError) as exc_info:
+        with no_typecheck(), pytest.raises(ValueError) as exc_info:
             sd(torch.Tensor(x[None]))
         assert str(exc_info.value).startswith("Can't compute spectral")
 
@@ -441,7 +442,7 @@ def test_whiten(
     validate_whitened,
 ):
     # hard-coding fftlength since longer values
-    # produce higher variance estimates of the PSD.
+    # produce higher variance estimates of the ASD.
     # which lead to higher variance in whitened output.
     # Adopting this value and the associated tolerance
     # in conftest.py to stay consistent with gwpy's tests.
@@ -476,7 +477,7 @@ def test_whiten(
     background = mean + std * torch.randn(*background_shape)
     nperseg = int(fftlength * sample_rate)
     window = torch.hann_window(nperseg)
-    psd = spectral_density(
+    asd = spectral_density(
         background,
         nperseg=nperseg,
         nstride=int(fftlength * sample_rate / 2),
@@ -487,12 +488,12 @@ def test_whiten(
     with pytest.raises(ValueError, match=r"Not enough timeseries samples*"):
         failure_size = int(fduration * sample_rate)
         X = torch.randn(batch_size, num_channels, failure_size)
-        whiten(X, psd, fduration, sample_rate, highpass, lowpass)
+        whiten(X, asd, fduration, sample_rate, highpass, lowpass)
     size = int(whiten_length * sample_rate)
     filter_size = int(fduration * sample_rate)
     X = mean + std * torch.randn(batch_size, num_channels, size)
 
-    whitened = whiten(X, psd, fduration, sample_rate, highpass, lowpass)
+    whitened = whiten(X, asd, fduration, sample_rate, highpass, lowpass)
     expected_size = size - filter_size
     assert whitened.shape == (batch_size, num_channels, expected_size)
     validate_whitened(
@@ -501,7 +502,7 @@ def test_whiten(
 
     # Check that not cropping produces the expected values and shape
     whitened_uncropped = whiten(
-        X, psd, fduration, sample_rate, highpass, lowpass, crop=False
+        X, asd, fduration, sample_rate, highpass, lowpass, crop=False
     )
     pad = filter_size // 2
     assert torch.all(whitened_uncropped[..., pad:-pad] == whitened)
@@ -514,7 +515,7 @@ def test_whiten(
     glitch = torch.Tensor(signal.gausspulse(t, fc=128, bw=2))
     glitch = 10 * std * glitch
     inj = X + glitch
-    whitened = whiten(inj, psd, fduration, sample_rate, highpass, lowpass)
+    whitened = whiten(inj, asd, fduration, sample_rate, highpass, lowpass)
     maxs = whitened.argmax(-1) / sample_rate + fduration / 2
     target = torch.ones_like(maxs) * whiten_length / 2
     torch.testing.assert_close(maxs, target, rtol=0, atol=0.01)

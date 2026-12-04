@@ -1,7 +1,7 @@
 import torch
 
 from ..gw import compute_network_snr
-from ..types import BatchTensor, TimeSeries2d, WaveformTensor
+from ..types import BatchTensor, TimeSeries1d, WaveformTensor
 from .transform import FittableSpectralTransform
 
 
@@ -42,7 +42,7 @@ class SnrRescaler(FittableSpectralTransform):
 
     def fit(
         self,
-        *background: TimeSeries2d,
+        *background: TimeSeries1d,
         fftlength: float | None = None,
         overlap: float | None = None,
     ):
@@ -53,13 +53,13 @@ class SnrRescaler(FittableSpectralTransform):
             )
 
         num_freqs = self.background.size(1)
-        psds = []
+        asds = []
         for x in background:
-            psd = self.normalize_psd(
+            asd = self.normalize_asd(
                 x, self.sample_rate, num_freqs, fftlength, overlap
             )
-            psds.append(psd)
-        background = torch.stack(psds)
+            asds.append(asd)
+        background = torch.stack(asds)
         super().build(background=background)
 
     def forward(

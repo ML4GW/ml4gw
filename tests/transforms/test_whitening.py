@@ -4,6 +4,7 @@ import lal
 import lalsimulation
 import pytest
 import torch
+from typecheck import no_typecheck
 
 from ml4gw import spectral
 from ml4gw.spectral import spectral_density
@@ -17,7 +18,7 @@ from ml4gw.transforms import (
 
 class WhitenModuleTest:
     sample_rate = 8192
-    psd_length = 128
+    asd_length = 128
     whiten_length = 64
     num_channels = 5
 
@@ -26,7 +27,7 @@ class WhitenModuleTest:
 
     @pytest.fixture
     def background(self):
-        background_size = int(self.psd_length * self.sample_rate)
+        background_size = int(self.asd_length * self.sample_rate)
         x = [torch.randn(background_size) for _ in range(self.num_channels)]
         return [self.mean + self.std * i for i in x]
 
@@ -44,20 +45,20 @@ class WhitenModuleTest:
     def lowpass(self, request):
         return request.param
 
-    def get_psds(self, background, fftlength):
+    def get_asds(self, background, fftlength):
         nperseg = int(fftlength * self.sample_rate)
         window = torch.hann_window(nperseg)
-        psds = []
+        asds = []
         for bg in background:
-            psd = spectral_density(
+            asd = spectral_density(
                 bg,
                 nperseg,
                 nperseg // 2,
                 window,
                 scale=1 / (self.sample_rate * (window**2).sum()),
             )
-            psds.append(psd)
-        return psds
+            asds.append(asd)
+        return asds
 
 
 class TestWhiten(WhitenModuleTest):
@@ -73,7 +74,7 @@ class TestWhiten(WhitenModuleTest):
     def test_forward(
         self, transform, X, background, highpass, lowpass, validate_whitened
     ):
-        background = self.get_psds(background, 2)
+        background = self.get_asds(background, 2)
         background = torch.stack(background)
         whitened = transform(X, background)
         filter_size = self.fduration * self.sample_rate
@@ -91,6 +92,28 @@ class TestWhiten(WhitenModuleTest):
         pad = filter_size // 2
         assert torch.all(whitened_uncropped[..., pad:-pad] == whitened)
 
+    def test_forward_override(
+        self, X, background, highpass, lowpass, validate_whitened
+    ):
+        background = self.get_asds(background, 2)
+        background = torch.stack(background)
+
+        transform = Whiten(self.fduration, self.sample_rate)
+        whitened = transform(X, background, highpass=highpass, lowpass=lowpass)
+        filter_size = self.fduration * self.sample_rate
+        assert whitened.shape == (8, 5, X.size(-1) - filter_size)
+        validate_whitened(
+            whitened,
+            highpass,
+            lowpass,
+            self.sample_rate,
+            1 / self.whiten_length,
+        )
+
+        # per-call arguments must not mutate the module's stored values
+        assert transform.highpass is None
+        assert transform.lowpass is None
+
 
 class TestFixedWhiten(WhitenModuleTest):
     def get_transform(self):
@@ -106,8 +129,8 @@ class TestFixedWhiten(WhitenModuleTest):
         # ensure parameters have been initialized
         # with the right shapes and to 0 valuess
         num_freqs = (8192 * 64) // 2 + 1
-        assert transform.psd.shape == (self.num_channels, num_freqs)
-        assert (transform.psd == 0).all().item()
+        assert transform.asd.shape == (self.num_channels, num_freqs)
+        assert (transform.asd == 0).all().item()
 
         assert transform.fduration.shape == (1,)
         assert (transform.fduration == 0).item()
@@ -133,7 +156,7 @@ class TestFixedWhiten(WhitenModuleTest):
         transform.fit(
             2, *background, fftlength=2, highpass=highpass, lowpass=lowpass
         )
-        assert (transform.psd != 0).all().item()
+        assert (transform.asd != 0).all().item()
         assert (transform.fduration == 2).item()
 
         # Check that an error is raised for an unexpected input shape
@@ -159,26 +182,26 @@ class TestFixedWhiten(WhitenModuleTest):
         self, transform, background, X, highpass, lowpass, validate_whitened
     ):
         # first check if fftlength == self.whiten_length,
-        # the fit psd should match the psds used to fit
+        # the fit asd should match the asds used to fit
         # almost exactly if we don't use inverse spectrum
         # truncation
-        psds = self.get_psds(background, self.whiten_length)
+        asds = self.get_asds(background, self.whiten_length)
         with patch(
-            "ml4gw.transforms.whitening.spectral.truncate_inverse_power_spectrum",
+            "ml4gw.transforms.whitening.spectral.truncate_inverse_amplitude_spectrum",  # noqa: E501
             new=lambda x, _, __, ___, ____: x,
         ):
-            transform.fit(2, *psds)
+            transform.fit(2, *asds)
         assert (transform.fduration == 2).item()
-        for i, psd in enumerate(psds):
+        for i, asd in enumerate(asds):
             torch.testing.assert_close(
-                psd, transform.psd[i], rtol=1e-6, atol=0.0, check_dtype=False
+                asd, transform.asd[i], rtol=1e-6, atol=0.0, check_dtype=False
             )
 
         # now do a fit with a more realistic
         # fftlength, fduration, highpass, and lowpass
-        psds = self.get_psds(background, 2)
-        transform.fit(2, *psds, highpass=highpass, lowpass=lowpass)
-        assert (transform.psd != 0).all().item()
+        asds = self.get_asds(background, 2)
+        transform.fit(2, *asds, highpass=highpass, lowpass=lowpass)
+        assert (transform.asd != 0).all().item()
         assert (transform.fduration == 2).item()
 
         # now whiten a dummy tensor and make sure
@@ -211,7 +234,7 @@ class TestFixedWhiten(WhitenModuleTest):
         assert fresh.built
 
         assert (fresh.fduration == 2).item()
-        assert (fresh.psd == transform.psd).all().item()
+        assert (fresh.asd == transform.asd).all().item()
 
 
 class MinimumPhaseWhitenTest:
@@ -223,14 +246,14 @@ class MinimumPhaseWhitenTest:
     def size(self):
         return int(self.fduration * self.sample_rate)
 
-    def get_psds(self):
+    def get_asds(self):
         n_fft = 4 * self.size
         omega = 2 * torch.pi * torch.arange(n_fft // 2 + 1) / n_fft
-        psds = []
+        asds = []
         for coefficient in (0.2, 0.8):
             response = 1 - coefficient * torch.exp(-1j * omega)
-            psds.append((2 / self.sample_rate) / response.abs().square())
-        return psds
+            asds.append((2 / self.sample_rate) ** 0.5 / response.abs())
+        return asds
 
 
 class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
@@ -240,24 +263,24 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
     def test_crop_removes_settle_in(self):
         transform = self.get_transform()
         num_freqs = 2 * self.size + 1
-        psd = torch.full((num_freqs,), 2 / self.sample_rate)
+        asd = torch.full((num_freqs,), (2 / self.sample_rate) ** 0.5)
         X = torch.randn(4, self.num_channels, 1024)
 
-        uncropped = transform(X, psd, crop=False)
-        whitened = transform(X, psd)
+        uncropped = transform(X, asd, crop=False)
+        whitened = transform(X, asd)
 
         assert uncropped.shape == X.shape
         assert whitened.shape == (4, self.num_channels, 1024 - self.size)
         torch.testing.assert_close(whitened, uncropped[..., self.size :])
 
-    @pytest.mark.parametrize("psd_ndim", [2, 3])
-    def test_psd_broadcasting(self, psd_ndim):
+    @pytest.mark.parametrize("asd_ndim", [2, 3])
+    def test_asd_broadcasting(self, asd_ndim):
         transform = self.get_transform()
         X = torch.randn(4, self.num_channels, 1024)
-        psd = torch.stack(self.get_psds())
-        if psd_ndim == 3:
+        asd = torch.stack(self.get_asds())
+        if asd_ndim == 3:
             scales = torch.arange(1, X.size(0) + 1)[:, None, None]
-            psd = psd[None] * scales
+            asd = asd[None] * scales
 
         expected = torch.cat(
             [
@@ -265,9 +288,9 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
                     [
                         transform(
                             X[batch : batch + 1, channel : channel + 1],
-                            psd[channel]
-                            if psd_ndim == 2
-                            else psd[batch, channel],
+                            asd[channel]
+                            if asd_ndim == 2
+                            else asd[batch, channel],
                             crop=False,
                         )
                         for channel in range(self.num_channels)
@@ -279,7 +302,7 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
             dim=0,
         )
 
-        whitened = transform(X, psd, crop=False)
+        whitened = transform(X, asd, crop=False)
 
         torch.testing.assert_close(whitened, expected)
 
@@ -289,9 +312,9 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
     )
     def test_matches_standard_frequency_response(self, highpass, lowpass):
         n_fft = 16 * self.size
-        psd = torch.full(
+        asd = torch.full(
             (n_fft // 2 + 1,),
-            2 / self.sample_rate,
+            (2 / self.sample_rate) ** 0.5,
             dtype=torch.float64,
         )
         transform = MinimumPhaseWhiten(
@@ -303,16 +326,16 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         impulse = torch.zeros(1, 1, n_fft, dtype=torch.float64)
         impulse[..., 0] = 1
 
-        kernel = transform(impulse, psd, crop=False)[0, 0]
+        kernel = transform(impulse, asd, crop=False)[0, 0]
         response = torch.fft.rfft(kernel).abs()
-        truncated_psd = spectral.truncate_inverse_power_spectrum(
-            psd[None, None],
+        truncated_asd = spectral.truncate_inverse_amplitude_spectrum(
+            asd[None, None],
             self.fduration,
             self.sample_rate,
             highpass,
             lowpass,
         )[0, 0]
-        expected = truncated_psd.rsqrt() / self.sample_rate**0.5
+        expected = truncated_asd.reciprocal() / self.sample_rate**0.5
 
         torch.testing.assert_close(
             response, expected, rtol=0, atol=3e-3, check_dtype=False
@@ -333,7 +356,7 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
             assert torch.quantile((response[passband] - 1).abs(), 0.95) < 0.01
             assert response[stopband].max() < 1e-3
 
-    def test_realistic_aligo_psd_at_2048_hz(self):
+    def test_realistic_aligo_asd_at_2048_hz(self):
         sample_rate = 2048
         fduration = 2
         n_fft = 8 * sample_rate
@@ -343,7 +366,7 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
             "psd", 0, 0, df, "s^-1", num_freqs
         )
         lalsimulation.SimNoisePSDaLIGOaLIGO140MpcT1800545(psd, 1)
-        psd = torch.from_numpy(psd.data.data.copy())
+        asd = torch.from_numpy(psd.data.data.copy()).sqrt()
         transform = MinimumPhaseWhiten(
             fduration,
             sample_rate,
@@ -353,16 +376,16 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         impulse = torch.zeros(1, 1, n_fft, dtype=torch.float64)
         impulse[..., 0] = 1
 
-        kernel = transform(impulse, psd, crop=False)[0, 0]
+        kernel = transform(impulse, asd, crop=False)[0, 0]
         response = torch.fft.rfft(kernel, n=n_fft).abs().double()
-        truncated_psd = spectral.truncate_inverse_power_spectrum(
-            psd[None, None],
+        truncated_asd = spectral.truncate_inverse_amplitude_spectrum(
+            asd[None, None],
             fduration,
             sample_rate,
             highpass=20,
             lowpass=896,
         )[0, 0]
-        expected = truncated_psd.rsqrt() / sample_rate**0.5
+        expected = truncated_asd.reciprocal() / sample_rate**0.5
         frequencies = torch.fft.rfftfreq(n_fft, 1 / sample_rate)
         passband = (frequencies >= 40) & (frequencies <= 876)
         relative_error = (
@@ -377,12 +400,12 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
 
     def test_filter_is_causal(self):
         transform = self.get_transform()
-        psd = self.get_psds()[0]
+        asd = self.get_asds()[0]
 
         impulse_index = 512
         X = torch.zeros(1, self.num_channels, 1024)
         X[..., impulse_index] = 1
-        whitened = transform(X, psd, crop=False)
+        whitened = transform(X, asd, crop=False)
 
         torch.testing.assert_close(
             whitened[..., :impulse_index],
@@ -398,27 +421,36 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
 
         transform = self.get_transform()
         X = torch.randn(4, self.num_channels, 1024)
-        psd = torch.ones(2 * self.size + 1)
-        with pytest.raises(ValueError, match="expected input with shape"):
-            transform(X[0], psd)
-        with pytest.raises(ValueError, match="one, two, or three dimensions"):
-            transform(X, psd.repeat(2, 2, 2, 1))
-        with pytest.raises(ValueError, match="channels"):
-            transform(X, psd.repeat(self.num_channels + 1, 1))
-        with pytest.raises(ValueError, match="batch size"):
-            transform(X, psd.repeat(X.size(0) + 1, self.num_channels, 1))
+        asd = torch.ones(2 * self.size + 1)
+        with (
+            no_typecheck(),
+            pytest.raises(ValueError, match="expected input with shape"),
+        ):
+            transform(X[0], asd)
+        with (
+            no_typecheck(),
+            pytest.raises(ValueError, match="one, two, or three dimensions"),
+        ):
+            transform(X, asd.repeat(2, 2, 2, 1))
+        with no_typecheck(), pytest.raises(ValueError, match="channels"):
+            transform(X, asd.repeat(self.num_channels + 1, 1))
+        with no_typecheck(), pytest.raises(ValueError, match="batch size"):
+            transform(X, asd.repeat(X.size(0) + 1, self.num_channels, 1))
         with pytest.raises(ValueError, match="Not enough timeseries"):
-            transform(X[..., : self.size - 1], psd)
+            transform(X[..., : self.size - 1], asd)
         with pytest.raises(ValueError, match="Not enough timeseries"):
-            transform(X[..., : self.size], psd)
+            transform(X[..., : self.size], asd)
         with pytest.raises(ValueError, match="at least two frequency bins"):
             transform(X, torch.ones(1))
-        with pytest.raises(ValueError, match="floating-point tensor"):
+        with (
+            no_typecheck(),
+            pytest.raises(ValueError, match="floating-point tensor"),
+        ):
             transform(X, torch.ones(2 * self.size + 1, dtype=torch.int64))
 
-    def test_upsamples_short_psd_before_factorization(self):
+    def test_upsamples_short_asd_before_factorization(self):
         transform = self.get_transform()
-        psd = torch.full((self.size // 2 + 1,), 2 / self.sample_rate)
+        asd = torch.full((self.size // 2 + 1,), (2 / self.sample_rate) ** 0.5)
         X = torch.randn(2, self.num_channels, 1024)
 
         with patch(
@@ -426,11 +458,11 @@ class TestMinimumPhaseWhiten(MinimumPhaseWhitenTest):
             "spectral.minimum_phase_whitening_filter",
             wraps=spectral.minimum_phase_whitening_filter,
         ) as factorize:
-            whitened = transform(X, psd, crop=False)
+            whitened = transform(X, asd, crop=False)
 
         assert whitened.shape == X.shape
-        factorized_psd = factorize.call_args.args[0]
-        assert factorized_psd.size(-1) == self.size + 1
+        factorized_asd = factorize.call_args.args[0]
+        assert factorized_asd.size(-1) == self.size + 1
         assert factorize.call_args.kwargs["validate"] is False
 
 
@@ -446,8 +478,8 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
     def test_crop_and_dynamic_equivalence(self):
         transform = self.get_transform()
         num_freqs = 2 * self.size + 1
-        psd = torch.full((num_freqs,), 2 / self.sample_rate)
-        transform.fit(psd, psd)
+        asd = torch.full((num_freqs,), (2 / self.sample_rate) ** 0.5)
+        transform.fit(asd, asd)
 
         X = torch.randn(4, self.num_channels, 1024)
         uncropped = transform(X, crop=False)
@@ -457,12 +489,12 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         assert whitened.shape == (4, self.num_channels, 1024 - self.size)
         torch.testing.assert_close(whitened, uncropped[..., self.size :])
         dynamic = MinimumPhaseWhiten(self.fduration, self.sample_rate)
-        expected = dynamic(X, psd, crop=False)
+        expected = dynamic(X, asd, crop=False)
         torch.testing.assert_close(uncropped, expected, check_dtype=False)
 
     def test_filter_is_causal(self):
         transform = self.get_transform()
-        transform.fit(*self.get_psds())
+        transform.fit(*self.get_asds())
 
         impulse_index = 512
         X = torch.zeros(1, self.num_channels, 1024)
@@ -483,8 +515,8 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         n_fft = 4 * self.size
         omega = 2 * torch.pi * torch.arange(n_fft // 2 + 1) / n_fft
         response = 1 - coefficient * torch.exp(-1j * omega)
-        psd = (2 / self.sample_rate) / response.abs().square()
-        transform.fit(psd, psd)
+        asd = (2 / self.sample_rate) ** 0.5 / response.abs()
+        transform.fit(asd, asd)
 
         generator = torch.Generator().manual_seed(1234)
         noise = torch.randn(4, self.num_channels, 1024, generator=generator)
@@ -532,7 +564,7 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
 
     def test_streaming_matches_continuous_input(self):
         transform = self.get_transform()
-        transform.fit(*self.get_psds())
+        transform.fit(*self.get_asds())
 
         generator = torch.Generator().manual_seed(1234)
         X = torch.randn(
@@ -556,7 +588,7 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
 
     def test_fft_filter_matches_direct_convolution(self):
         transform = self.get_transform()
-        transform.fit(*self.get_psds())
+        transform.fit(*self.get_asds())
         X = torch.randn(3, self.num_channels, 521, dtype=torch.float64)
 
         actual = transform(X, crop=False)
@@ -569,20 +601,20 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
 
         torch.testing.assert_close(actual, expected)
 
-    def test_fit_preserves_resolved_psd_grid(self):
+    def test_fit_preserves_resolved_asd_grid(self):
         transform = self.get_transform()
-        psd = torch.ones(8 * self.size + 1, dtype=torch.float64)
-        psd[257:265] = 100
+        asd = torch.ones(8 * self.size + 1, dtype=torch.float64)
+        asd[257:265] = 100
 
         with patch(
             "ml4gw.transforms.whitening."
             "spectral.minimum_phase_whitening_filter",
             wraps=spectral.minimum_phase_whitening_filter,
         ) as factorize:
-            transform.fit(psd, psd)
+            transform.fit(asd, asd)
 
-        fitted_psd = factorize.call_args.args[0]
-        assert fitted_psd.size(-1) == psd.size(-1)
+        fitted_asd = factorize.call_args.args[0]
+        assert fitted_asd.size(-1) == asd.size(-1)
         assert factorize.call_args.kwargs["validate"] is True
 
     def test_truncated_filter_matches_standard_resolved_line(self):
@@ -591,41 +623,42 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         frequencies = torch.fft.rfftfreq(
             n_fft, 1 / self.sample_rate, dtype=torch.float64
         )
-        psd = (2 / self.sample_rate) * (
-            1 + 100 * torch.exp(-0.5 * ((frequencies - 60) / 2) ** 2)
-        )
-        transform.fit(psd, psd)
+        asd = (
+            (2 / self.sample_rate)
+            * (1 + 100 * torch.exp(-0.5 * ((frequencies - 60) / 2) ** 2))
+        ) ** 0.5
+        transform.fit(asd, asd)
 
         response = torch.fft.rfft(transform.kernel[0], n=n_fft)
-        whitened_psd = response.abs().square() * psd * self.sample_rate / 2
-        truncated_psd = spectral.truncate_inverse_power_spectrum(
-            psd[None, None],
+        whitened_asd = response.abs() * asd * (self.sample_rate / 2) ** 0.5
+        truncated_asd = spectral.truncate_inverse_amplitude_spectrum(
+            asd[None, None],
             self.fduration,
             self.sample_rate,
         )[0, 0]
-        expected = psd / (2 * truncated_psd)
+        expected = asd / (2**0.5 * truncated_asd)
         band = (frequencies >= 5) & (frequencies <= 120)
-        log_error = whitened_psd[band].log().abs()
+        log_error = whitened_asd[band].log().abs()
 
         torch.testing.assert_close(
-            whitened_psd,
+            whitened_asd,
             expected,
             rtol=1e-8,
             atol=1e-10,
         )
-        assert log_error.median() < 1e-3
+        assert log_error.median() < 5e-4
 
     def test_fit_bandpass_matches_dynamic_transform(self):
         highpass = 32
         lowpass = 100
         n_fft = 16 * self.size
-        psd = torch.full(
+        asd = torch.full(
             (n_fft // 2 + 1,),
-            2 / self.sample_rate,
+            (2 / self.sample_rate) ** 0.5,
             dtype=torch.float64,
         )
         transform = self.get_transform()
-        transform.fit(psd, psd, highpass=highpass, lowpass=lowpass)
+        transform.fit(asd, asd, highpass=highpass, lowpass=lowpass)
         dynamic = MinimumPhaseWhiten(
             self.fduration,
             self.sample_rate,
@@ -635,14 +668,14 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         X = torch.randn(2, self.num_channels, 1024, dtype=torch.float64)
 
         actual = transform(X, crop=False)
-        expected = dynamic(X, psd, crop=False)
+        expected = dynamic(X, asd, crop=False)
 
         torch.testing.assert_close(actual, expected)
 
     def test_preserves_fitted_precision_internally(self):
         transform = self.get_transform(dtype=torch.float64)
-        psd = torch.ones(2 * self.size + 1, dtype=torch.float64)
-        transform.fit(psd, psd)
+        asd = torch.ones(2 * self.size + 1, dtype=torch.float64)
+        transform.fit(asd, asd)
 
         X = torch.randn(2, self.num_channels, 512, dtype=torch.float32)
         with patch("torch.fft.rfft", wraps=torch.fft.rfft) as rfft:
@@ -666,8 +699,8 @@ class TestFixedMinimumPhaseWhiten(MinimumPhaseWhitenTest):
         with pytest.raises(ValueError, match="Expected to fit whitening"):
             transform.fit(torch.ones(129))
 
-        psd = torch.ones(2 * self.size + 1)
-        transform.fit(psd, psd)
+        asd = torch.ones(2 * self.size + 1)
+        transform.fit(asd, asd)
         with pytest.raises(ValueError, match="expected input with shape"):
             transform(X[:, :1])
 

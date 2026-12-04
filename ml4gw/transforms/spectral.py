@@ -3,17 +3,17 @@ from jaxtyping import Float
 from torch import Tensor
 
 from ..spectral import fast_spectral_density, spectral_density
-from ..types import FrequencySeries1to3d, TimeSeries1to3d
+from ..types import SpectrumTensor, TimeSeries1to3d
 
 
 class SpectralDensity(torch.nn.Module):
     """
-    Transform for computing either the power spectral density
+    Transform for computing either the amplitude spectral density
     of a batch of multichannel timeseries, or the cross spectral
     density of two batches of multichannel timeseries.
 
     On ``SpectralDensity.forward`` call, if only one tensor is provided,
-    this transform will compute its power spectral density. If a second
+    this transform will compute its amplitude spectral density. If a second
     tensor is provided, the cross spectral density between the two
     timeseries will be computed. For information about the allowed
     relationships between these two tensors, see the documentation to
@@ -65,6 +65,7 @@ class SpectralDensity(torch.nn.Module):
 
         super().__init__()
 
+        self.sample_rate = sample_rate
         self.nperseg = int(fftlength * sample_rate)
         self.nstride = self.nperseg - int(overlap * sample_rate)
 
@@ -92,8 +93,10 @@ class SpectralDensity(torch.nn.Module):
         self.fast = fast
 
     def forward(
-        self, x: TimeSeries1to3d, y: TimeSeries1to3d | None = None
-    ) -> FrequencySeries1to3d:
+        self,
+        x: TimeSeries1to3d,
+        y: TimeSeries1to3d | Float[Tensor, "batch time"] | None = None,
+    ) -> SpectrumTensor:
         if self.fast:
             return fast_spectral_density(
                 x,

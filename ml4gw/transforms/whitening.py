@@ -2,10 +2,11 @@ import torch
 
 from .. import spectral
 from ..types import (
+    ASDTensor,
     FrequencySeries1d,
-    FrequencySeries1to3d,
     TimeSeries1d,
     TimeSeries3d,
+    WhitenedTimeSeries3d,
 )
 from .transform import FittableSpectralTransform
 
@@ -13,15 +14,15 @@ from .transform import FittableSpectralTransform
 class Whiten(torch.nn.Module):
     """
     Normalize the frequency content of timeseries
-    data by a provided power spectral density, such
+    data by a provided amplitude spectral density, such
     that if the timeseries are sampled from the same
-    distribution as the PSD the normalized power will
+    distribution as the ASD the normalized power will
     be approximately unity across all frequency bins.
     The whitened timeseries will then also have
     0 mean and unit variance.
 
     In order to avoid edge effects due to filter settle-in,
-    the provided PSDs will have their spectrum truncated
+    the provided ASDs will have their spectrum truncated
     such that their impulse response time in the time
     domain is ``fduration`` seconds, and ``fduration / 2``
     seconds worth of data will be removed from each
@@ -65,18 +66,20 @@ class Whiten(torch.nn.Module):
         # register a window up front to signify our
         # fduration at inference time
         size = int(fduration * sample_rate)
-        window = torch.hann_window(size, dtype=torch.float64)
+        window = torch.hann_window(size, dtype=torch.float32)
         self.register_buffer("window", window)
 
     def forward(
         self,
         X: TimeSeries3d,
-        psd: FrequencySeries1to3d,
+        asd: ASDTensor,
         crop: bool = True,
-    ) -> TimeSeries3d:
+        highpass: float | None = None,
+        lowpass: float | None = None,
+    ) -> WhitenedTimeSeries3d:
         """
         Whiten a batch of multichannel timeseries by a
-        background power spectral density.
+        background amplitude spectral density.
 
         Args:
             X:
@@ -85,38 +88,48 @@ class Whiten(torch.nn.Module):
                 ``B`` is the batch size, ``C`` is the number of
                 channels, and ``N`` is the number of seconds
                 in the timeseries times ``self.sample_rate``.
-            psd:
-                Power spectral density used to whiten the
+            asd:
+                Amplitude spectral density used to whiten the
                 provided timeseries. Can be either 1D, 2D,
                 or 3D, with the last dimension representing
-                power at each frequency value. All other
+                amplitude at each frequency value. All other
                 dimensions must match their corresponding
                 value in ``X``, starting from the right.
-                (e.g. if ``psd.ndim == 2``, ``psd.size(1)`` should
-                be equal to ``X.size(1)``. If ``psd.ndim == 3``,
-                ``psd.size(1)`` and ``psd.size(0)`` should be equal
+                (e.g. if ``asd.ndim == 2``, ``asd.size(1)`` should
+                be equal to ``X.size(1)``. If ``asd.ndim == 3``,
+                ``asd.size(1)`` and ``asd.size(0)`` should be equal
                 to ``X.size(1)`` and ``X.size(0)``, respectively.)
                 For more information about what these different
-                shapes for ``psd`` represent, consult the documentation
+                shapes for ``asd`` represent, consult the documentation
                 for :meth:`~ml4gw.spectral.whiten`.
             crop:
                 If ``True``, crop ``fduration / 2`` seconds of data
                 from both sides of the time dimension to remove the
                 corruption from the filter. If ``False``, return the
                 full timeseries.
+            highpass:
+                Override the highpass cutoff frequency for this call.
+                If ``None``, falls back to the value set at
+                initialization.
+            lowpass:
+                Override the lowpass cutoff frequency for this call.
+                If ``None``, falls back to the value set at
+                initialization.
         Returns:
             Whitened timeseries, with ``fduration * sample_rate / 2``
                 samples cropped from each edge. Output shape will then
                 be ``(B, C, N - fduration * sample_rate)``.
         """
+        highpass = highpass if highpass is not None else self.highpass
+        lowpass = lowpass if lowpass is not None else self.lowpass
 
         return spectral.whiten(
             X,
-            psd,
+            asd,
             fduration=self.window,
             sample_rate=self.sample_rate,
-            highpass=self.highpass,
-            lowpass=self.lowpass,
+            highpass=highpass,
+            lowpass=lowpass,
             crop=crop,
         )
 
@@ -124,7 +137,7 @@ class Whiten(torch.nn.Module):
 class FixedWhiten(FittableSpectralTransform):
     """
     Transform that whitens timeseries by a fixed
-    power spectral density that's determined by
+    amplitude spectral density that's determined by
     calling the ``.fit`` method.
 
     Args:
@@ -133,11 +146,11 @@ class FixedWhiten(FittableSpectralTransform):
         kernel_length:
             Expected length of tensors to whiten
             in seconds. Determines the number of
-            frequency bins in the fit PSD.
+            frequency bins in the fit ASD.
         sample_rate:
             Rate at which timeseries will be sampled, in Hz
         crop:
-            Datatype with which background PSD will be stored
+            Datatype with which background ASD will be stored
     """
 
     def __init__(
@@ -145,7 +158,7 @@ class FixedWhiten(FittableSpectralTransform):
         num_channels: float,
         kernel_length: float,
         sample_rate: float,
-        dtype: torch.dtype = torch.float64,
+        dtype: torch.dtype = torch.float32,
     ) -> None:
         super().__init__()
         self.num_channels = num_channels
@@ -154,8 +167,8 @@ class FixedWhiten(FittableSpectralTransform):
 
         N = int(kernel_length * sample_rate)
         num_freqs = N // 2 + 1
-        psd = torch.zeros((num_channels, num_freqs), dtype=dtype)
-        self.register_buffer("psd", psd)
+        asd = torch.zeros((num_channels, num_freqs), dtype=dtype)
+        self.register_buffer("asd", asd)
 
         # save this as a parameter since it's decided at fit time
         fduration = torch.zeros((1,))
@@ -171,8 +184,8 @@ class FixedWhiten(FittableSpectralTransform):
         overlap: float | None = None,
     ) -> None:
         """
-        Compute the PSD of channel-wise background to
-        use to whiten timeseries at call time. PSDs will
+        Compute the ASD of channel-wise background to
+        use to whiten timeseries at call time. ASDs will
         be resampled to have
         ``self.kernel_length * self.sample_rate // 2 + 1``
         frequency bins.
@@ -181,7 +194,7 @@ class FixedWhiten(FittableSpectralTransform):
             fduration:
                 Desired length of the impulse response
                 of the whitening filter, in seconds.
-                Fit PSDs will have their spectrum truncated
+                Fit ASDs will have their spectrum truncated
                 to approximate this response time.
                 A longer ``fduration`` will be able to
                 handle narrower spikes in frequency, but
@@ -211,14 +224,14 @@ class FixedWhiten(FittableSpectralTransform):
             highpass:
                 Cutoff frequency, in Hz, used for highpass filtering
                 with the fit whitening filter. This is achieved by
-                setting the frequency response of the fit PSDs
+                setting the frequency response of the fit ASDs
                 in the frequency bins below this value to 0.
                 If left as ``None``, the fit filter won't have any
                 highpass filtering properties.
             lowpass:
                 Cutoff frequency, in Hz, used for lowpass filtering
                 with the fit whitening filter. This is achieved by
-                setting the frequency response of the fit PSDs
+                setting the frequency response of the fit ASDs
                 in the frequency bins above this value to 0.
                 If left as ``None``, the fit filter won't have any
                 lowpass filtering properties.
@@ -235,27 +248,29 @@ class FixedWhiten(FittableSpectralTransform):
                 f"background timeseries, but was passed {len(background)}"
             )
 
-        num_freqs = self.psd.size(-1)
-        psds = []
+        num_freqs = self.asd.size(-1)
+        asds = []
         for x in background:
-            x = self.normalize_psd(
+            x = self.normalize_asd(
                 x, self.sample_rate, num_freqs, fftlength, overlap
             )
             x = x.view(1, 1, -1)
 
-            psd = spectral.truncate_inverse_power_spectrum(
+            asd = spectral.truncate_inverse_amplitude_spectrum(
                 x, fduration, self.sample_rate, highpass, lowpass
             )
-            psds.append(psd[0, 0])
-        psd = torch.stack(psds)
+            asds.append(asd[0, 0])
+        asd = torch.stack(asds)
 
         fduration = torch.Tensor([fduration])
-        self.build(psd=psd, fduration=fduration)
+        self.build(asd=asd, fduration=fduration)
 
-    def forward(self, X: TimeSeries3d, crop: bool = True) -> TimeSeries3d:
+    def forward(
+        self, X: TimeSeries3d, crop: bool = True
+    ) -> WhitenedTimeSeries3d:
         """
         Whiten the input timeseries tensor using the
-        PSD fit by the ``.fit`` method, which must be
+        ASD fit by the ``.fit`` method, which must be
         called **before** the first call to ``.forward``.
 
         Args:
@@ -280,14 +295,14 @@ class FixedWhiten(FittableSpectralTransform):
             )
 
         pad = int(self.fduration.item() * self.sample_rate / 2)
-        return spectral.normalize_by_psd(
-            X, self.psd, self.sample_rate, pad, crop
+        return spectral.normalize_by_asd(
+            X, self.asd, self.sample_rate, pad, crop
         )
 
 
 def _validate_minimum_phase_input(
     X: TimeSeries3d,
-    psd: FrequencySeries1to3d | None = None,
+    asd: ASDTensor | None = None,
     num_channels: int | None = None,
 ) -> None:
     if X.ndim != 3:
@@ -300,71 +315,71 @@ def _validate_minimum_phase_input(
             "Whitening transform expected input with shape "
             f"(batch, {num_channels}, time), but found {X.shape}"
         )
-    if psd is None:
+    if asd is None:
         return
-    if psd.ndim < 1 or psd.ndim > 3:
-        raise ValueError("PSD must have one, two, or three dimensions")
-    if psd.ndim >= 2 and psd.size(-2) != X.size(1):
+    if asd.ndim < 1 or asd.ndim > 3:
+        raise ValueError("ASD must have one, two, or three dimensions")
+    if asd.ndim >= 2 and asd.size(-2) != X.size(1):
         raise ValueError(
-            f"PSD has {psd.size(-2)} channels, but input has {X.size(1)}"
+            f"ASD has {asd.size(-2)} channels, but input has {X.size(1)}"
         )
-    if psd.ndim == 3 and psd.size(0) != X.size(0):
+    if asd.ndim == 3 and asd.size(0) != X.size(0):
         raise ValueError(
-            f"PSD has batch size {psd.size(0)}, but input has {X.size(0)}"
+            f"ASD has batch size {asd.size(0)}, but input has {X.size(0)}"
         )
 
 
 def _minimum_phase_kernel(
-    psd: FrequencySeries1to3d,
+    asd: ASDTensor,
     size: int,
     sample_rate: float,
     highpass: float | None = None,
     lowpass: float | None = None,
     validate: bool = False,
 ) -> torch.Tensor:
-    """Build a minimum-phase kernel from the standard truncated PSD.
+    """Build a minimum-phase kernel from the standard truncated ASD.
 
-    The PSD is first processed by
-    :func:`~ml4gw.spectral.truncate_inverse_power_spectrum`, including any
+    The ASD is first processed by
+    :func:`~ml4gw.spectral.truncate_inverse_amplitude_spectrum`, including any
     requested highpass or lowpass response, then spectrally factorized into a
     causal FIR filter.
     """
-    if psd.size(-1) < 2:
-        raise ValueError("PSD must contain at least two frequency bins")
-    if not torch.is_floating_point(psd):
-        raise ValueError("PSD must be a floating-point tensor")
+    if asd.size(-1) < 2:
+        raise ValueError("ASD must contain at least two frequency bins")
+    if not torch.is_floating_point(asd):
+        raise ValueError("ASD must be a floating-point tensor")
 
-    n_fft = 2 * (psd.size(-1) - 1)
+    n_fft = 2 * (asd.size(-1) - 1)
 
     # Construct the response at no less than twice the final FIR duration.
     # This preserves resolved spectral structure during factorization instead
-    # of first downsampling the PSD to the final number of filter taps.
+    # of first downsampling the ASD to the final number of filter taps.
     if n_fft < 2 * size:
-        shape = psd.shape[:-1]
-        psd = torch.nn.functional.interpolate(
-            psd.reshape(-1, 1, psd.size(-1)),
+        shape = asd.shape[:-1]
+        asd = torch.nn.functional.interpolate(
+            asd.reshape(-1, 1, asd.size(-1)),
             size=size + 1,
             mode="linear",
             align_corners=True,
         ).reshape(*shape, size + 1)
 
-    input_ndim = psd.ndim
-    while psd.ndim < 3:
-        psd = psd[None]
-    psd = spectral.truncate_inverse_power_spectrum(
-        psd,
+    input_ndim = asd.ndim
+    while asd.ndim < 3:
+        asd = asd[None]
+    asd = spectral.truncate_inverse_amplitude_spectrum(
+        asd,
         size / sample_rate,
         sample_rate,
         highpass,
         lowpass,
     )
-    kernel = spectral.minimum_phase_whitening_filter(psd, validate=validate)[
+    kernel = spectral.minimum_phase_whitening_filter(asd, validate=validate)[
         ..., :size
     ]
     while kernel.ndim > input_ndim:
         kernel = kernel[0]
 
-    # ``truncate_inverse_power_spectrum`` accounts for the one-sided PSD
+    # ``truncate_inverse_amplitude_spectrum`` accounts for the one-sided
     # convention. Retain the unit-variance normalization used by ``Whiten``.
     return kernel / sample_rate**0.5
 
@@ -373,7 +388,7 @@ def _minimum_phase_filter(
     X: TimeSeries3d,
     kernel: torch.Tensor,
     crop: bool,
-) -> TimeSeries3d:
+) -> WhitenedTimeSeries3d:
     """Apply a causal FIR as a linear convolution in the frequency domain."""
     size = kernel.size(-1)
     input_size = X.size(-1)
@@ -403,7 +418,7 @@ def _minimum_phase_filter(
 class MinimumPhaseWhiten(torch.nn.Module):
     """Whiten timeseries with a dynamic causal minimum-phase FIR filter.
 
-    A whitening kernel is constructed from the PSD provided at call time. It
+    A whitening kernel is constructed from the ASD provided at call time. It
     uses only current and previous samples. By default, the initial warm-up
     samples that depend on zero-valued history are removed from the output,
     along with one additional sample to match :class:`Whiten` output lengths.
@@ -417,11 +432,11 @@ class MinimumPhaseWhiten(torch.nn.Module):
             Sampling rate of input timeseries in Hz.
         highpass:
             Optional highpass frequency in Hz. The response is constructed by
-            :func:`~ml4gw.spectral.truncate_inverse_power_spectrum`, as in
+            :func:`~ml4gw.spectral.truncate_inverse_amplitude_spectrum`, as in
             :class:`Whiten`.
         lowpass:
             Optional lowpass frequency in Hz. The response is constructed by
-            :func:`~ml4gw.spectral.truncate_inverse_power_spectrum`, as in
+            :func:`~ml4gw.spectral.truncate_inverse_amplitude_spectrum`, as in
             :class:`Whiten`.
     """
 
@@ -446,17 +461,17 @@ class MinimumPhaseWhiten(torch.nn.Module):
     def forward(
         self,
         X: TimeSeries3d,
-        psd: FrequencySeries1to3d,
+        asd: ASDTensor,
         crop: bool = True,
-    ) -> TimeSeries3d:
-        """Whiten input using a PSD supplied at call time.
+    ) -> WhitenedTimeSeries3d:
+        """Whiten input using an ASD supplied at call time.
 
         Args:
             X:
                 Batch of multichannel timeseries with shape ``(B, C, T)``.
-            psd:
-                One-sided PSD with shape ``(F,)``, ``(C, F)``, or
-                ``(B, C, F)``. Unscaled physical PSDs may require double
+            asd:
+                One-sided ASD with shape ``(F,)``, ``(C, F)``, or
+                ``(B, C, F)``. Unscaled physical ASDs may require double
                 precision to avoid underflow.
             crop:
                 If ``True``, remove ``fduration * sample_rate`` samples from
@@ -468,9 +483,9 @@ class MinimumPhaseWhiten(torch.nn.Module):
             cropped, where ``L = int(fduration * sample_rate)``, or
             ``(B, C, T)`` otherwise.
         """
-        _validate_minimum_phase_input(X, psd)
+        _validate_minimum_phase_input(X, asd)
         kernel = _minimum_phase_kernel(
-            psd,
+            asd,
             self.size,
             self.sample_rate,
             self.highpass,
@@ -529,20 +544,20 @@ class FixedMinimumPhaseWhiten(FittableSpectralTransform):
         Args:
             *background:
                 One time- or frequency-domain tensor per channel. Inputs are
-                interpreted as one-sided PSDs when ``fftlength`` is ``None``;
-                otherwise Welch PSDs are estimated from the timeseries.
-                Unscaled physical PSDs may require double precision to avoid
+                interpreted as one-sided ASDs when ``fftlength`` is ``None``;
+                otherwise Welch ASDs are estimated from the timeseries.
+                Unscaled physical ASDs may require double precision to avoid
                 underflow.
             fftlength:
                 Length in seconds of Welch frames used for time-domain input.
             highpass:
                 Optional highpass frequency in Hz. Applied by
-                :func:`~ml4gw.spectral.truncate_inverse_power_spectrum` before
-                minimum-phase factorization.
+                :func:`~ml4gw.spectral.truncate_inverse_amplitude_spectrum`
+                before minimum-phase factorization.
             lowpass:
                 Optional lowpass frequency in Hz. Applied by
-                :func:`~ml4gw.spectral.truncate_inverse_power_spectrum` before
-                minimum-phase factorization.
+                :func:`~ml4gw.spectral.truncate_inverse_amplitude_spectrum`
+                before minimum-phase factorization.
             overlap:
                 Overlap in seconds between Welch frames. Defaults to half of
                 ``fftlength``.
@@ -553,14 +568,14 @@ class FixedMinimumPhaseWhiten(FittableSpectralTransform):
                 f"background timeseries, but was passed {len(background)}"
             )
 
-        psds = []
+        asds = []
         for x in background:
             if fftlength is None:
                 num_freqs = x.size(-1)
             else:
                 num_freqs = int(fftlength * self.sample_rate) // 2 + 1
-            psds.append(
-                self.normalize_psd(
+            asds.append(
+                self.normalize_asd(
                     x,
                     self.sample_rate,
                     num_freqs,
@@ -568,9 +583,9 @@ class FixedMinimumPhaseWhiten(FittableSpectralTransform):
                     overlap,
                 )
             )
-        psd = torch.stack(psds)
+        asd = torch.stack(asds)
         kernel = _minimum_phase_kernel(
-            psd,
+            asd,
             self.kernel.size(-1),
             self.sample_rate,
             highpass,
@@ -579,7 +594,9 @@ class FixedMinimumPhaseWhiten(FittableSpectralTransform):
         )
         self.build(kernel=kernel)
 
-    def forward(self, X: TimeSeries3d, crop: bool = True) -> TimeSeries3d:
+    def forward(
+        self, X: TimeSeries3d, crop: bool = True
+    ) -> WhitenedTimeSeries3d:
         """Apply the fitted causal filter.
 
         Args:

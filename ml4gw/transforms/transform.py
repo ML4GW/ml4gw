@@ -1,7 +1,7 @@
 import torch
 
 from ..spectral import spectral_density
-from ..types import FrequencySeries1to3d, TimeSeries1to3d
+from ..types import ASDTensor, TimeSeries1to3d
 
 
 class FittableTransform(torch.nn.Module):
@@ -40,14 +40,14 @@ class FittableTransform(torch.nn.Module):
 
 
 class FittableSpectralTransform(FittableTransform):
-    def normalize_psd(
+    def normalize_asd(
         self,
         x: TimeSeries1to3d,
         sample_rate: float,
         num_freqs: int,
         fftlength: float | None = None,
         overlap: float | None = None,
-    ) -> FrequencySeries1to3d:
+    ) -> ASDTensor:
         # if we specified an FFT length, convert
         # the (assumed) time-domain data to the
         # frequency domain

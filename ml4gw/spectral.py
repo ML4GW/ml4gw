@@ -12,16 +12,28 @@ and
 https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.csd.html
 """
 
+from functools import lru_cache
+
 import torch
 from jaxtyping import Float
 from torch import Tensor
 
 from .types import (
+    ASDTensor,
     FrequencySeries1to3d,
-    PSDTensor,
+    SpectrumTensor,
     TimeSeries1to3d,
-    WaveformTensor,
+    TimeSeries3d,
+    WhitenedTimeSeries3d,
 )
+
+
+@lru_cache(maxsize=64)
+def _median_bias(n: int) -> float:
+    bias = 1.0
+    for k in range(1, (n - 1) // 2 + 1):
+        bias += 1.0 / (2 * k + 1) - 1.0 / (2 * k)
+    return bias
 
 
 def median(x: Float[Tensor, "... size"], axis: int) -> Float[Tensor, "..."]:
@@ -31,10 +43,7 @@ def median(x: Float[Tensor, "... size"], axis: int) -> Float[Tensor, "..."]:
     the same bias correction used by
     `scipy's implementation <https://github.com/scipy/scipy/blob/main/scipy/signal/_spectral_py.py#L2066>`_.
     """  # noqa: E501
-    n = x.shape[axis]
-    ii_2 = 2 * torch.arange(1.0, (n - 1) // 2 + 1)
-    bias = 1 + torch.sum(1.0 / (ii_2 + 1) - 1.0 / ii_2)
-    return torch.quantile(x, q=0.5, axis=axis) / bias
+    return torch.quantile(x, q=0.5, dim=axis) / _median_bias(x.shape[axis])
 
 
 def _validate_shapes(x: Tensor, nperseg: int, y: Tensor | None = None) -> None:
@@ -89,13 +98,13 @@ def fast_spectral_density(
     x: TimeSeries1to3d,
     nperseg: int,
     nstride: int,
-    window: Float[Tensor, " {nperseg//2+1}"],
-    scale: float,
+    window: Float[Tensor, " {nperseg}"],
+    scale: float | Float[Tensor, ""],
     average: str = "median",
-    y: TimeSeries1to3d | None = None,
-) -> FrequencySeries1to3d:
+    y: TimeSeries1to3d | Float[Tensor, "batch time"] | None = None,
+) -> SpectrumTensor:
     """
-    Compute the power spectral density of a multichannel
+    Compute the amplitude spectral density of a multichannel
     timeseries or a batch of multichannel timeseries, or
     the cross power spectral density of two such timeseries.
     This implementation is non-exact for the two lowest
@@ -107,7 +116,7 @@ def fast_spectral_density(
 
     Args:
         x:
-            The timeseries tensor whose power spectral density
+            The timeseries tensor whose amplitude spectral density
             to compute, or for cross spectral density the
             timeseries whose fft will be conjugated. Can have
             shape ``(batch_size, num_channels, length * sample_rate)``,
@@ -119,19 +128,21 @@ def fast_spectral_density(
             Stride between FFT windows
         window:
             Window array to multiply by each FFT window before
-            FFT computation. Should have length ``nperseg // 2 + 1``.
+            FFT computation. Should have length ``nperseg``.
         scale:
             Scale factor to multiply the FFT'd data by, related to
             desired units for output tensor (e.g. letting this equal
-            ``1 / (sample_rate * (window**2).sum())`` will give output
-            units of density, :math``\\text{Hz}^-1``.
+            ``1 / (sample_rate * (window**2).sum())`` will give an
+            amplitude spectral density in units of
+            :math:`\\text{Hz}^{-1/2}`, and a cross spectral density in
+            units of :math:`\\text{Hz}^{-1}`.
         average:
             How to aggregate the contributions of each FFT window to
             the spectral density. Allowed options are ``'mean'`` and
             ``'median'``.
         y:
             Timeseries tensor to compute cross spectral density
-            with ``x``. If left as ``None``, ``x``'s power spectral
+            with ``x``. If left as ``None``, ``x``'s amplitude spectral
             density will be returned. Otherwise, if ``x`` is 1D,
             ``y`` must also be 1D. If ``x`` is 2D, the assumption
             is that this represents a single multi-channel timeseries,
@@ -152,8 +163,10 @@ def fast_spectral_density(
             of ``y`` will have its CSD calculated with the corresponding
             channel in ``x`` across _all_ of ``x``'s batch elements.
     Returns:
-        Tensor of power spectral densities of ``x`` or its cross spectral
-        density with the timeseries in ``y``.
+        Tensor of amplitude spectral densities of ``x``, or, if ``y`` is
+        given, the complex cross spectral density of ``x`` with ``y``.
+        Unlike the amplitude spectral density, the cross spectral
+        density is not square-rooted.
     """
 
     _validate_shapes(x, nperseg, y)
@@ -243,28 +256,28 @@ def fast_spectral_density(
         # if we still haven't expanded the batch dimension
         # back out, do so now
         fft = fft.reshape(batch_size, num_channels, -1)
-    return fft
+    # CSD is complex so don't take sqrt in that case
+    return torch.sqrt(fft).float() if y is None else fft
 
 
 def spectral_density(
     x: TimeSeries1to3d,
     nperseg: int,
     nstride: int,
-    window: Float[Tensor, " {nperseg//2+1}"],
-    scale: float,
+    window: Float[Tensor, " {nperseg}"],
+    scale: float | Float[Tensor, ""],
     average: str = "median",
 ) -> FrequencySeries1to3d:
     """
-    Compute the power spectral density of a multichannel
+    Compute the amplitude spectral density of a multichannel
     timeseries or a batch of multichannel timeseries.
     This implementation is exact for all frequency bins, but
     slower than the fast implementation.
 
     Args:
         x:
-            The timeseries tensor whose power spectral density
-            to compute, or for cross spectral density the
-            timeseries whose fft will be conjugated. Can have
+            The timeseries tensor whose amplitude spectral density
+            to compute. Can have
             shape ``(batch_size, num_channels, length * sample_rate)``,
             ``(num_channels, length * sample_rate)``, or
             ``(length * sample_rate)``.
@@ -274,12 +287,12 @@ def spectral_density(
             Stride between FFT windows
         window:
             Window array to multiply by each FFT window before
-            FFT computation. Should have length ``nperseg // 2 + 1``.
+            FFT computation. Should have length ``nperseg``.
         scale:
             Scale factor to multiply the FFT'd data by, related to
             desired units for output tensor (e.g. letting this equal
             ``1 / (sample_rate * (window**2).sum())`` will give output
-            units of density, :math:`\\text{Hz}^-1`.
+            units of :math:`\\text{Hz}^{-1/2}`.
         average:
             How to aggregate the contributions of each FFT window to
             the spectral density. Allowed options are ``'mean'`` and
@@ -340,24 +353,24 @@ def spectral_density(
     fft = fft.reshape(*reshape)
 
     if average == "mean":
-        return fft.mean(axis=-2)
+        return torch.sqrt(fft.mean(axis=-2)).float()
     else:
-        return median(fft, -2)
+        return torch.sqrt(median(fft, -2)).float()
 
 
-def truncate_inverse_power_spectrum(
-    psd: PSDTensor,
-    fduration: Float[Tensor, " time"] | float,
+def truncate_inverse_amplitude_spectrum(
+    asd: ASDTensor,
+    fduration: Float[Tensor, " window"] | float,
     sample_rate: float,
     highpass: float | None = None,
     lowpass: float | None = None,
-) -> PSDTensor:
+) -> ASDTensor:
     """
     Truncate the length of the time domain response
     of a whitening filter built using the specified
-    ``psd`` so that it has maximum length ``fduration``
+    ``asd`` so that it has maximum length ``fduration``
     seconds. This is meant to mitigate the impact
-    of sharp features in the background PSD causing
+    of sharp features in the background ASD causing
     time domain responses longer than the segments
     to which the whitening filter will be applied.
 
@@ -365,13 +378,13 @@ def truncate_inverse_power_spectrum(
     `here <https://github.com/vivinousi/gw-detection-deep-learning/blob/203966cc2ee47c32c292be000fb009a16824b7d9/modules/whiten.py#L8>`_.
 
     Args:
-        psd:
-            The one-sided power spectral density used
+        asd:
+            The one-sided amplitude spectral density used
             to construct a whitening filter.
         fduration:
             Desired length in seconds of the time domain
             response of a whitening filter built using
-            this PSD, or a window of this length to taper
+            this ASD, or a window of this length to taper
             the edges of the time domain response of the
             filter. If passed as a float, a Hann window
             of this length will be used.
@@ -388,17 +401,17 @@ def truncate_inverse_power_spectrum(
             of all frequencies above this value in Hz. If left
             as ``None``, no lowpass filtering will be applied.
     Returns:
-        The PSD with its time domain response truncated
+        The ASD with its time domain response truncated
             to ``fduration`` and any filtered frequencies
             tapered.
     """  # noqa: E501
 
-    num_freqs = psd.size(-1)
+    num_freqs = asd.size(-1)
     N = (num_freqs - 1) * 2
 
     # use the inverse of the ASD as the
     # impulse response function
-    inv_asd = 1 / psd**0.5
+    inv_asd = 1 / asd
 
     # zero out frequencies if we want the filter
     # to perform highpass/lowpass filtering
@@ -422,8 +435,7 @@ def truncate_inverse_power_spectrum(
         window = fduration
     else:
         pad = int(fduration * sample_rate / 2)
-        window = torch.hann_window(2 * pad, dtype=torch.float64)
-        window = window.to(q.device)
+        window = torch.hann_window(2 * pad, dtype=q.dtype, device=q.device)
 
     # 0 out anything else between the tapering regions
     q[:, :, :pad] *= window[-pad:]
@@ -431,47 +443,44 @@ def truncate_inverse_power_spectrum(
     if 2 * pad < q.size(-1):
         q[:, :, pad : q.size(-1) - pad] = 0
 
-    # convert back to the frequency domain
-    # to build the desired PSD
+    # convert back to the frequency domain to build the truncated ASD
     inv_asd = torch.fft.rfft(q, n=N, norm="forward", dim=-1)
-    inv_psd = inv_asd * inv_asd.conj()
-    psd = 1 / inv_psd.abs()
-    return psd / 2
+    return 1 / (inv_asd.abs() * 2**0.5)
 
 
 def minimum_phase_whitening_filter(
-    psd: PSDTensor,
+    asd: ASDTensor,
     n_fft: int | None = None,
     validate: bool = True,
 ) -> Tensor:
     """Construct a causal, minimum-phase whitening filter.
 
-    The filter is obtained by spectral factorization of the inverse power
-    spectral density using a folded real cepstrum. Its one-sided frequency
-    response has magnitude ``1 / sqrt(psd)``, while its phase minimizes the
-    delay of the corresponding impulse response.
+    The filter is obtained by spectral factorization of the inverse
+    amplitude spectral density using a folded real cepstrum. Its one-sided
+    frequency response has magnitude ``1 / asd``, while its phase minimizes
+    the delay of the corresponding impulse response.
 
     Args:
-        psd:
-            A strictly positive, finite one-sided power spectral density.
+        asd:
+            A strictly positive, finite one-sided amplitude spectral density.
             Any leading dimensions are treated as batch dimensions.
-            Use double precision for unscaled physical PSDs whose values may
+            Use double precision for unscaled physical ASDs whose values may
             fall below the representable range of ``torch.float32``.
         n_fft:
             Length of the desired impulse response. If omitted, an even
-            length of ``2 * (psd.size(-1) - 1)`` is inferred.
+            length of ``2 * (asd.size(-1) - 1)`` is inferred.
         validate:
-            If ``True``, verify that all PSD values are finite and positive.
+            If ``True``, verify that all ASD values are finite and positive.
             Disable only when these properties are guaranteed by the caller,
             since validating a GPU tensor synchronizes with the host.
 
     Returns:
         A real-valued impulse response with the same leading dimensions as
-            ``psd`` and length ``n_fft``.
+            ``asd`` and length ``n_fft``.
 
     Raises:
         ValueError:
-            If the PSD shape is inconsistent with ``n_fft``, or, when
+            If the ASD shape is inconsistent with ``n_fft``, or, when
             ``validate`` is ``True``, if it contains a non-finite or
             non-positive value.
 
@@ -482,26 +491,26 @@ def minimum_phase_whitening_filter(
         .. _zlw MPWhiteningFilter implementation:
             https://git.ligo.org/james.kennington/zlw/-/blob/b81871cdea5769bfb0a3b4ea57debbf6170d0c64/src/zlw/kernels.py
     """
-    if psd.ndim == 0:
-        raise ValueError("PSD must have a frequency dimension")
-    if psd.size(-1) < 2:
-        raise ValueError("PSD must contain at least two frequency bins")
+    if asd.ndim == 0:
+        raise ValueError("ASD must have a frequency dimension")
+    if asd.size(-1) < 2:
+        raise ValueError("ASD must contain at least two frequency bins")
     if n_fft is None:
-        n_fft = 2 * (psd.size(-1) - 1)
-    if n_fft < 2 or psd.size(-1) != n_fft // 2 + 1:
+        n_fft = 2 * (asd.size(-1) - 1)
+    if n_fft < 2 or asd.size(-1) != n_fft // 2 + 1:
         raise ValueError(
-            "PSD length must equal n_fft // 2 + 1, but found "
-            f"{psd.size(-1)} bins for n_fft={n_fft}"
+            "ASD length must equal n_fft // 2 + 1, but found "
+            f"{asd.size(-1)} bins for n_fft={n_fft}"
         )
-    if not torch.is_floating_point(psd):
-        raise ValueError("PSD must be a floating-point tensor")
+    if not torch.is_floating_point(asd):
+        raise ValueError("ASD must be a floating-point tensor")
     if validate:
-        if not bool(torch.isfinite(psd).all()):
-            raise ValueError("PSD must contain only finite values")
-        if not bool((psd > 0).all()):
-            raise ValueError("PSD must contain only positive values")
+        if not bool(torch.isfinite(asd).all()):
+            raise ValueError("ASD must contain only finite values")
+        if not bool((asd > 0).all()):
+            raise ValueError("ASD must contain only positive values")
 
-    log_amplitude = -0.5 * torch.log(psd)
+    log_amplitude = -torch.log(asd)
     cepstrum = torch.fft.irfft(log_amplitude, n=n_fft, dim=-1)
     midpoint = n_fft // 2
     if n_fft % 2 == 0:
@@ -528,26 +537,24 @@ def minimum_phase_whitening_filter(
     return torch.fft.irfft(response, n=n_fft, dim=-1)
 
 
-def normalize_by_psd(
-    X: WaveformTensor,
-    psd: PSDTensor,
+def normalize_by_asd(
+    X: TimeSeries3d,
+    asd: ASDTensor,
     sample_rate: float,
     pad: int,
     crop: bool = True,
 ):
     # compute the FFT of the section we want to whiten
     # and divide it by the ASD of the background section.
-    # If the ASD of any background bin hit inf, set the
-    # corresponding bin to 0
+    # If any background bin hit inf, set the corresponding bin to 0
     X = X - X.mean(-1, keepdims=True)
-    X_tilde = torch.fft.rfft(X.double(), norm="forward", dim=-1)
-    inv_asd = torch.nan_to_num(psd**-0.5)
-    X_tilde = X_tilde * inv_asd
+    X_tilde = torch.fft.rfft(X, norm="forward", dim=-1)
+    X_tilde = X_tilde * torch.nan_to_num(1 / asd)
 
     # convert back to the time domain and normalize
     # TODO: what's this normalization factor?
     X = torch.fft.irfft(X_tilde, n=X.shape[-1], norm="forward", dim=-1)
-    X = X.float() / sample_rate**0.5
+    X = X / sample_rate**0.5
 
     # slice off corrupted data at edges of kernel
     if crop:
@@ -556,38 +563,38 @@ def normalize_by_psd(
 
 
 def whiten(
-    X: WaveformTensor,
-    psd: PSDTensor,
-    fduration: Float[Tensor, " time"] | float,
+    X: TimeSeries3d,
+    asd: ASDTensor,
+    fduration: Float[Tensor, " window"] | float,
     sample_rate: float,
     highpass: float | None = None,
     lowpass: float | None = None,
     crop: bool = True,
-) -> WaveformTensor:
+) -> WhitenedTimeSeries3d:
     """
     Whiten a batch of timeseries using the specified
-    background one-sided power spectral densities (PSDs),
+    background one-sided amplitude spectral densities (ASDs),
     modified to have the desired time domain response length
     ``fduration`` and possibly to highpass/lowpass filter.
 
     Args:
         X:
             batch of multichannel timeseries to whiten
-        psd:
-            PSDs use to whiten the data. The frequency
+        asd:
+            ASDs used to whiten the data. The frequency
             response of the whitening filter will be roughly
-            the inverse of the square root of this PSD, ensuring
-            that data from the same distribution will have
-            approximately uniform power after whitening.
+            the inverse of this ASD, ensuring that data from
+            the same distribution will have approximately uniform
+            power after whitening.
             If 2D, each batch element in ``X`` will be whitened
-            using the same PSDs. If 3D, each batch element will
-            be whitened by the PSDs contained along the 0th
-            dimenion of ``psd``, and so the first two dimensions
-            of ``X`` and ``psd`` should match.
+            using the same ASDs. If 3D, each batch element will
+            be whitened by the ASDs contained along the 0th
+            dimension of ``asd``, and so the first two dimensions
+            of ``X`` and ``asd`` should match.
         fduration:
             Desired length in seconds of the time domain
             response of a whitening filter built using
-            this PSD, or a window of this length to taper
+            this ASD, or a window of this length to taper
             the edges of the time domain response of the
             filter. If passed as a float, a Hann window
             of this length will be used. Moreover, half of
@@ -630,28 +637,28 @@ def whiten(
             f"padded samples {2 * pad}"
         )
 
-    # normalize the number of expected dimensions in the PSD
-    while psd.ndim < 3:
-        psd = psd[None]
+    # normalize the number of expected dimensions in the ASD
+    while asd.ndim < 3:
+        asd = asd[None]
 
-    # possibly interpolate our PSD to match the number
+    # possibly interpolate our ASD to match the number
     # of frequency bins we expect to get from X
     num_freqs = N // 2 + 1
-    if psd.size(-1) != num_freqs:
+    if asd.size(-1) != num_freqs:
         # TODO: does there need to be any rescaling to
-        # keep the integral of the PSD constant?
-        psd = torch.nn.functional.interpolate(
-            psd, size=(num_freqs,), mode="linear"
+        # keep the integral of the ASD constant?
+        asd = torch.nn.functional.interpolate(
+            asd, size=(num_freqs,), mode="linear"
         )
 
     # truncate it to have the desired
     # time domain response length
-    psd = truncate_inverse_power_spectrum(
-        psd,
+    asd = truncate_inverse_amplitude_spectrum(
+        asd,
         fduration,
         sample_rate,
         highpass,
         lowpass,
     )
 
-    return normalize_by_psd(X, psd, sample_rate, pad, crop)
+    return normalize_by_asd(X, asd, sample_rate, pad, crop)

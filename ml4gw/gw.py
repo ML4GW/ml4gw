@@ -10,20 +10,23 @@ Specifically code from
 """  # noqa E501
 
 import torch
-from jaxtyping import Float
+from jaxtyping import Bool, Float
 from torch import Tensor
 
 from .constants import C
 from .types import (
+    ASDTensor,
     BatchTensor,
     NetworkDetectorTensors,
     NetworkVertices,
-    PSDTensor,
     TensorGeometry,
     VectorGeometry,
     WaveformTensor,
 )
 from .utils.interferometer import InterferometerGeometry
+
+# A mask over the frequency bins of the FFT of ``responses``.
+FrequencyMask = Bool[Tensor, " {responses.shape[-1]//2+1}"]
 
 
 def outer(x: VectorGeometry, y: VectorGeometry) -> TensorGeometry:
@@ -271,16 +274,16 @@ def get_ifo_geometry(
 
 def compute_ifo_snr(
     responses: WaveformTensor,
-    psd: PSDTensor,
+    asd: ASDTensor,
     sample_rate: float,
-    highpass: float | Float[Tensor, " frequency"] | None = None,
-    lowpass: float | Float[Tensor, " frequency"] | None = None,
+    highpass: float | FrequencyMask | None = None,
+    lowpass: float | FrequencyMask | None = None,
 ) -> Float[Tensor, "batch num_ifos"]:
     """Compute the SNRs of a batch of interferometer responses
 
     Compute the signal to noise ratio (SNR) of individual
     interferometer responses to gravitational waveforms with
-    respect to a background PSD for each interferometer. The
+    respect to a background ASD for each interferometer. The
     SNR of the :math:`i` th waveform at the :math:`j` th interferometer
     is computed as:
 
@@ -297,25 +300,26 @@ def compute_ifo_snr(
     dictated by ``sample_rate``; :math:`\\tilde{h}_{ij}` and :math:`\\tilde{h}_{ij}^*`
     indicate the fourier transform of the :math:`i` th waveform at
     the :math:`j` th inteferometer and its complex conjugate, respectively;
-    and :math:`S_n^{(j)}` is the backround PSD at the :math:`j` th interferometer.
+    and :math:`S_n^{(j)}` is the background PSD at the :math:`j` th interferometer,
+    which is the square of ``asd``.
 
     Args:
         responses:
             A batch of interferometer responses to a batch of
             raw gravitational waveforms
-        psd:
-            The one-sided power spectral density of the background
+        asd:
+            The one-sided amplitude spectral density of the background
             noise at each interferometer to which a response
             in ``responses`` has been calculated. If 2D, each row of
-            ``psd`` will be assumed to be the background PSD for each
+            ``asd`` will be assumed to be the background ASD for each
             channel of _every_ batch element in ``responses``. If 3D,
-            this should contain a background PSD for each channel
+            this should contain a background ASD for each channel
             of each element in ``responses``, and therefore the first
-            two dimensions of ``psd`` and ``responses`` should match.
+            two dimensions of ``asd`` and ``responses`` should match.
         sample_rate:
             The frequency at which the waveform responses timeseries
             have been sampled. Upon fourier transforming, should
-            match the frequency resolution of the provided PSDs.
+            match the frequency resolution of the provided ASDs.
         highpass:
             The minimum frequency above which to compute the SNR.
             If a tensor is provided, it will be assumed to be a
@@ -335,25 +339,18 @@ def compute_ifo_snr(
     """  # noqa E501
 
     # TODO: should we do windowing here?
-    # compute frequency power, upsampling precision so that
-    # computing absolute value doesn't accidentally zero some
-    # values out.
-    fft = torch.fft.rfft(responses, axis=-1).type(torch.complex128)
-    fft = fft.abs() / sample_rate
+    fft = torch.fft.rfft(responses, axis=-1).abs() / sample_rate
 
-    # interpolate the PSD to match the shape of
+    # interpolate the ASD to match the shape of
     # our FFT'd strain
-    while psd.ndim < 3:
-        psd = psd[None]
-    if psd.size(-1) != fft.size(-1):
-        psd = torch.nn.functional.interpolate(
-            psd, size=(fft.size(-1)), mode="linear"
+    while asd.ndim < 3:
+        asd = asd[None]
+    if asd.size(-1) != fft.size(-1):
+        asd = torch.nn.functional.interpolate(
+            asd, size=(fft.size(-1)), mode="linear"
         )
 
-    # divide by background asd, then go back to FP32 precision
-    # and square now that values are back in a reasonable range
-    integrand = fft / (psd**0.5)
-    integrand = integrand.type(torch.float32) ** 2
+    integrand = (fft / asd) ** 2
 
     # mask out frequency components if a critical
     # frequency or frequency mask was provided
@@ -402,10 +399,10 @@ def compute_ifo_snr(
 
 def compute_network_snr(
     responses: WaveformTensor,
-    psd: PSDTensor,
+    asd: ASDTensor,
     sample_rate: float,
-    highpass: float | Float[Tensor, " frequency"] | None = None,
-    lowpass: float | Float[Tensor, " frequency"] | None = None,
+    highpass: float | FrequencyMask | None = None,
+    lowpass: float | FrequencyMask | None = None,
 ) -> BatchTensor:
     """
     Compute the total SNR from a gravitational waveform
@@ -424,19 +421,19 @@ def compute_network_snr(
         responses:
             A batch of interferometer responses to a batch of
             raw gravitational waveforms
-        backgrounds:
-            The one-sided power spectral density of the background
+        asd:
+            The one-sided amplitude spectral density of the background
             noise at each interferometer to which a response
             in ``responses`` has been calculated. If 2D, each row of
-            ``psd`` will be assumed to be the background PSD for each
+            ``asd`` will be assumed to be the background ASD for each
             channel of **every** batch element in ``responses``. If 3D,
-            this should contain a background PSD for each channel
+            this should contain a background ASD for each channel
             of each element in ``responses``, and therefore the first
-            two dimensions of ``psd`` and ``responses`` should match.
+            two dimensions of ``asd`` and ``responses`` should match.
         sample_rate:
             The frequency at which the waveform responses timeseries
             have been sampled. Upon fourier transforming, should
-            match the frequency resolution of the provided PSDs.
+            match the frequency resolution of the provided ASDs.
         highpass:
             The minimum frequency above which to compute the SNR.
             If a tensor is provided, it will be assumed to be a
@@ -454,7 +451,7 @@ def compute_network_snr(
     Returns:
         Batch of SNRs for each waveform across the interferometer network
     """
-    snrs = compute_ifo_snr(responses, psd, sample_rate, highpass, lowpass)
+    snrs = compute_ifo_snr(responses, asd, sample_rate, highpass, lowpass)
     snrs = snrs**2
     return snrs.sum(axis=-1) ** 0.5
 
@@ -462,10 +459,10 @@ def compute_network_snr(
 def reweight_snrs(
     responses: WaveformTensor,
     target_snrs: float | BatchTensor,
-    psd: PSDTensor,
+    asd: ASDTensor,
     sample_rate: float,
-    highpass: float | Float[Tensor, " frequency"] | None = None,
-    lowpass: float | Float[Tensor, " frequency"] | None = None,
+    highpass: float | FrequencyMask | None = None,
+    lowpass: float | FrequencyMask | None = None,
 ) -> WaveformTensor:
     """Scale interferometer responses such that they have a desired SNR
 
@@ -476,19 +473,19 @@ def reweight_snrs(
         target_snrs:
             Either a tensor of desired SNRs for each waveform,
             or a single SNR to which all waveforms should be scaled.
-        psd:
-            The one-sided power spectral density of the background
+        asd:
+            The one-sided amplitude spectral density of the background
             noise at each interferometer to which a response
             in ``responses`` has been calculated. If 2D, each row of
-            ``psd`` will be assumed to be the background PSD for each
+            ``asd`` will be assumed to be the background ASD for each
             channel of **every** batch element in ``responses``. If 3D,
-            this should contain a background PSD for each channel
+            this should contain a background ASD for each channel
             of each element in ``responses``, and therefore the first
-            two dimensions of ``psd`` and ``responses`` should match.
+            two dimensions of ``asd`` and ``responses`` should match.
         sample_rate:
             The frequency at which the waveform responses timeseries
             have been sampled. Upon fourier transforming, should
-            match the frequency resolution of the provided PSDs.
+            match the frequency resolution of the provided ASDs.
         highpass:
             The minimum frequency above which to compute the SNR.
             If a tensor is provided, it will be assumed to be a
@@ -507,6 +504,6 @@ def reweight_snrs(
         Rescaled interferometer responses
     """
 
-    snrs = compute_network_snr(responses, psd, sample_rate, highpass, lowpass)
+    snrs = compute_network_snr(responses, asd, sample_rate, highpass, lowpass)
     weights = target_snrs / snrs
     return responses * weights[:, None, None]
