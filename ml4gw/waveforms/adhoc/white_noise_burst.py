@@ -54,10 +54,13 @@ class WhiteNoiseBurst(nn.Module):
         self.duration = duration
         self.dt = 1.0 / sample_rate
 
-        # Determine time-series length
-        # length = floor(21.0*duration/dt/2)*2 + 1.
+        # Determine time-series length.
+        # lal uses floor(21.0*duration/dt/2)*2 + 1 (odd), but an odd length
+        # like 57345 = 3*5*3823 has a large prime factor and makes the FFTs
+        # ~9x slower, so we use the even length 2*half_len instead and keep
+        # t = 0 exactly on sample half_len (see the time axis below).
         half_len = math.floor(k_len * duration / self.dt / 2.0)
-        self.length = 2 * half_len + 1
+        self.length = 2 * half_len
 
         win_len = int(sample_rate * duration)
         half_win_len = int(win_len / 2)
@@ -65,9 +68,11 @@ class WhiteNoiseBurst(nn.Module):
         self.win_start = half_len - half_win_len
         self.win_end = half_len + half_win_len
 
-        # Build a time axis, centered so that the middle sample is t = 0.
-        times = torch.arange(self.length, dtype=torch.float64) * self.dt
-        times = times - 0.5 * self.dt * (self.length - 1)
+        # Build a time axis with t = 0 on sample half_len, so the cropped
+        # window [win_start, win_end) is centered on t = 0.
+        times = (
+            torch.arange(self.length, dtype=torch.float64) - half_len
+        ) * self.dt
         self.register_buffer("times", times)
 
         tukey_window = tukey(M=self.length, alpha=0.5)
