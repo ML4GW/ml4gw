@@ -465,6 +465,12 @@ class UniformChirpDistance(dist.Distribution):
         self.chirp_mass = chirp_mass
         self.minimum = minimum
         self.maximum = maximum
+
+        if reference_chirp_mass <= 0:
+            raise ValueError(
+                "Reference chirp mass must be greater than 0, "
+                f"got {reference_chirp_mass}."
+            )
         self.reference_chirp_mass = reference_chirp_mass
         super().__init__(
             event_shape=torch.Size([2]), validate_args=validate_args
@@ -503,6 +509,8 @@ class UniformChirpDistance(dist.Distribution):
                 f"last dimension, got shape {tuple(value.shape)}"
             )
         chirp_mass, luminosity_distance = value[..., 0], value[..., 1]
-        return self.chirp_mass.log_prob(chirp_mass) + self._conditional(
-            chirp_mass
-        ).log_prob(luminosity_distance)
+        conditional_log_prob = self._conditional(chirp_mass).log_prob(
+            luminosity_distance
+        )
+        conditional_log_prob[torch.isnan(conditional_log_prob)] = -torch.inf
+        return self.chirp_mass.log_prob(chirp_mass) + conditional_log_prob

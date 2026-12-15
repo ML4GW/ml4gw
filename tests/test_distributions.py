@@ -210,6 +210,20 @@ def test_uniform_chirp_distance(seed_everything):
     assert p_value > 1e-3
 
 
+def test_negative_reference_chirp_mass_raises():
+    reference_chirp_mass = -10
+    minimum = 100
+    maximum = 1000
+    chirp_mass_low, chirp_mass_high = 10, 100
+    with pytest.raises(ValueError, match="must be greater than 0"):
+        distributions.UniformChirpDistance(
+            Uniform(chirp_mass_low, chirp_mass_high),
+            minimum,
+            maximum,
+            reference_chirp_mass,
+        )
+
+
 def test_uniform_chirp_distance_log_prob():
     reference_chirp_mass = 1.4
     minimum = 100
@@ -219,10 +233,12 @@ def test_uniform_chirp_distance_log_prob():
         chirp_mass_prior, minimum, maximum, reference_chirp_mass
     )
 
-    # in bounds, in bounds, below minimum, above maximum,
+    # negative mass, in bounds, in bounds, below minimum, above maximum,
     # in bounds, chirp mass outside of its prior
-    chirp_mass = torch.tensor([1.4, 10.0, 10.0, 10.0, 50.0, 200.0])
-    chirp_distance = torch.tensor([500.0, 100.0, 99.0, 1001.0, 999.0, 500.0])
+    chirp_mass = torch.tensor([-5.0, 1.4, 10.0, 10.0, 10.0, 50.0, 200.0])
+    chirp_distance = torch.tensor(
+        [500.0, 500.0, 100.0, 99.0, 1001.0, 999.0, 500.0]
+    )
 
     scale = (chirp_mass / reference_chirp_mass) ** (5 / 6)
     luminosity_distance = chirp_distance * scale
@@ -234,7 +250,7 @@ def test_uniform_chirp_distance_log_prob():
     expected = chirp_mass_prior.log_prob(chirp_mass) - torch.log(
         scale * (maximum - minimum)
     )
-    in_bounds = torch.tensor([True, True, False, False, True, False])
+    in_bounds = torch.tensor([False, True, True, False, False, True, False])
     torch.testing.assert_close(log_prob[in_bounds], expected[in_bounds])
     assert (log_prob[~in_bounds] == -torch.inf).all()
 
