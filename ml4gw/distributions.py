@@ -58,7 +58,9 @@ class Cosine(dist.Distribution):
     def log_prob(self, value: float | Tensor) -> Tensor:
         value = torch.as_tensor(value)
         inside_range = (value >= self.low) & (value <= self.high)
-        return (value.cos() * self.norm * inside_range).log()
+        # Clamp to zero to avoid float32 rounding to negative values
+        # and producing nan
+        return (value.cos().clamp(min=0) * self.norm * inside_range).log()
 
 
 class Sine(dist.TransformedDistribution):
@@ -84,8 +86,9 @@ class Sine(dist.TransformedDistribution):
             )
         if low >= high:
             raise ValueError("Lower bound must be less than upper bound")
-        low = torch.as_tensor(low)
-        high = torch.as_tensor(high)
+        self.low = torch.as_tensor(low)
+        self.high = torch.as_tensor(high)
+        self.norm = -1 / (torch.cos(self.high) - torch.cos(self.low))
         base_dist = Cosine(
             low - torch.pi / 2, high - torch.pi / 2, validate_args
         )
@@ -100,6 +103,13 @@ class Sine(dist.TransformedDistribution):
             ],
             validate_args=validate_args,
         )
+
+    def log_prob(self, value: float | Tensor) -> Tensor:
+        value = torch.as_tensor(value)
+        inside_range = (value >= self.low) & (value <= self.high)
+        # Clamp to zero to avoid float32 rounding to negative values
+        # and producing nan
+        return (value.sin().clamp(min=0) * self.norm * inside_range).log()
 
 
 class LogUniform(dist.TransformedDistribution):
@@ -174,12 +184,26 @@ class PowerLaw(dist.TransformedDistribution):
                 dist.AffineTransform(loc=0, scale=index_plus),
                 dist.PowerTransform(1 / index_plus),
             ]
+
+        self.minimum = minimum
+        self.maximum = maximum
+        self.index = index
+        self.norm = torch.as_tensor(base_max - base_min)
         base_dist = dist.Uniform(base_min, base_max, validate_args=False)
         super().__init__(
             base_dist,
             transforms,
             validate_args=validate_args,
         )
+
+    def log_prob(self, value: float | Tensor) -> Tensor:
+        value = torch.as_tensor(value)
+        inside_range = (value >= self.minimum) & (value <= self.maximum)
+        log_prob = self.index * value.log() - self.norm.log()
+        log_prob[~inside_range] = torch.as_tensor(
+            -torch.inf, device=value.device
+        )
+        return log_prob
 
 
 class DeltaFunction(dist.Distribution):

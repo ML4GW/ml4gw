@@ -88,6 +88,11 @@ def test_sine(seed_everything):
         distributions.Sine(5, -3)
 
 
+def test_sine_log_prob_is_neg_inf_at_zero_and_pi():
+    log_prob = distributions.Sine().log_prob(torch.tensor([0.0, math.pi]))
+    assert (log_prob == -torch.inf).all()
+
+
 def test_cosine(seed_everything):
     sampler = distributions.Cosine()
     samples = sampler.sample((10,))
@@ -117,6 +122,13 @@ def test_cosine(seed_everything):
         ValueError, match=r"Lower bound must be less than upper bound"
     ):
         distributions.Cosine(5, -3)
+
+
+def test_cosine_log_prob_is_neg_inf_at_plus_minus_pi_over_two():
+    log_prob = distributions.Cosine().log_prob(
+        torch.tensor([-math.pi / 2, math.pi / 2])
+    )
+    assert (log_prob == -torch.inf).all()
 
 
 def test_power_law(seed_everything):
@@ -162,6 +174,12 @@ def test_power_law(seed_everything):
     popt, _ = optimize.curve_fit(foo, bins, counts)
 
     assert popt[1] == pytest.approx(-1, rel=1e-1)
+
+
+def test_power_law_log_prob_outside_range_is_neg_inf():
+    sampler = distributions.PowerLaw(10, 100, index=-1)
+    log_prob = sampler.log_prob(torch.tensor([0.0, 5.0, 101.0]))
+    assert (log_prob == -torch.inf).all()
 
 
 def test_delta_function(seed_everything):
