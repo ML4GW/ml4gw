@@ -58,9 +58,9 @@ class Cosine(dist.Distribution):
     def log_prob(self, value: float | Tensor) -> Tensor:
         value = torch.as_tensor(value)
         inside_range = (value >= self.low) & (value <= self.high)
-        # Clamp to zero to avoid float32 rounding to negative values
-        # and producing nan
-        return (value.cos().clamp(min=0) * self.norm * inside_range).log()
+        # Clamp to [0, 1] to avoid float32 rounding to negative values
+        # and producing nan.
+        return (value.cos().clamp(0, 1) * self.norm * inside_range).log()
 
 
 class Sine(dist.TransformedDistribution):
@@ -103,13 +103,6 @@ class Sine(dist.TransformedDistribution):
             ],
             validate_args=validate_args,
         )
-
-    def log_prob(self, value: float | Tensor) -> Tensor:
-        value = torch.as_tensor(value)
-        inside_range = (value >= self.low) & (value <= self.high)
-        # Clamp to zero to avoid float32 rounding to negative values
-        # and producing nan
-        return (value.sin().clamp(min=0) * self.norm * inside_range).log()
 
 
 class LogUniform(dist.TransformedDistribution):
