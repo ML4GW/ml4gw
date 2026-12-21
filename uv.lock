@@ -1374,7 +1374,7 @@ wheels = [
 
 [[package]]
 name = "gwpy"
-version = "4.1.0"
+version = "4.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "astropy" },
@@ -1394,9 +1394,9 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c2/ca/41c5c1d0760451b3e002cac87a92da122d302cda66e6f55485c7f02f77cf/gwpy-4.1.0.tar.gz", hash = "sha256:f77342063a55515f1c49056aea89e052e3a4e615ee5c504ac1f6c64a68e709de", size = 1639390, upload-time = "2026-10-13T11:39:19.494Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/66/d70386adbad1d169733b7ccd9cc0c30d1224de824f01f86c5d155b2e4987/gwpy-4.2.0.tar.gz", hash = "sha256:621ec6e038757b8ee77a3154c6f3eeae3e826669629abde3a576e6a2ef9464e2", size = 1651261, upload-time = "2026-12-11T17:41:42.39Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/9b/d85f3ca7c5d7565b1d51c64c91171582b1c0d29397e9867381cd41fe33eb/gwpy-4.1.0-py3-none-any.whl", hash = "sha256:06c1bc310b2c53e7fbcf93e0b422aa89aa50832ba77ba58b38de66c884b82108", size = 1571085, upload-time = "2026-10-13T11:39:17.344Z" },
+    { url = "https://files.pythonhosted.org/packages/33/ab/7b77c60c610de75516b6af87fd1ea8a429bfc5319922628c553b35f0575c/gwpy-4.2.0-py3-none-any.whl", hash = "sha256:ccebf29a9e43976f949ee7e9df30a4ff74b9e9ddc8e2714e69cc85ec271290ca", size = 1580276, upload-time = "2026-12-11T17:41:40.735Z" },
 ]
 
 [[package]]
