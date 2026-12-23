@@ -189,15 +189,6 @@ class PowerLaw(dist.TransformedDistribution):
             validate_args=validate_args,
         )
 
-    def log_prob(self, value: float | Tensor) -> Tensor:
-        value = torch.as_tensor(value)
-        inside_range = (value >= self.minimum) & (value <= self.maximum)
-        log_prob = self.index * value.log() - self.norm.log()
-        log_prob[~inside_range] = torch.as_tensor(
-            -torch.inf, device=value.device
-        )
-        return log_prob
-
 
 class DeltaFunction(dist.Distribution):
     arg_constraints = {}
