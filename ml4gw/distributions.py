@@ -158,7 +158,7 @@ class PowerLaw(dist.TransformedDistribution):
     Or, for example, ``index=2`` for uniform in Euclidean volume.
     """
 
-    support = dist.constraints.nonnegative
+    support = dist.constraints.positive
 
     def __init__(
         self, minimum: float, maximum: float, index: float, validate_args=None
