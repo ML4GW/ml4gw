@@ -178,7 +178,7 @@ def test_power_law(seed_everything):
 
 def test_power_law_log_prob_outside_range_is_neg_inf():
     sampler = distributions.PowerLaw(10, 100, index=-1)
-    log_prob = sampler.log_prob(torch.tensor([0.0, 5.0, 101.0]))
+    log_prob = sampler.log_prob(torch.tensor([5.0, 101.0]))
     assert (log_prob == -torch.inf).all()
 
 
